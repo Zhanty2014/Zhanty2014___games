@@ -173,6 +173,69 @@
     });
   }
 
+  // ==================== 菜单管理 ====================
+  const menuModal = document.getElementById("menu-modal"), menuListArea = document.getElementById("menu-list-area");
+  document.getElementById("btn-close-menu").onclick = () => menuModal.style.display = "none";
+  document.getElementById("btn-open-menu").onclick = () => { menuModal.style.display = "flex"; renderMenuList(); };
+
+  function renderMenuList() {
+    const state = VM.getState(), data = VM.getData();
+    menuListArea.innerHTML = "";
+
+    if (state.unlockedRecipes.length === 0) {
+      menuListArea.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:10px;">你还没有研发任何菜谱，快去厨房研发吧！</div>';
+      return;
+    }
+
+    state.unlockedRecipes.forEach(rId => {
+      const r = data.recipes[rId];
+      if (!r) return;
+      
+      const isOnMenu = state.menu[rId] !== undefined;
+      const currentPrice = isOnMenu ? state.menu[rId] : r.price;
+      const basePrice = r.price;
+
+      const item = document.createElement("div");
+      item.className = "save-list-item";
+      item.style.flexWrap = "wrap";
+      
+      item.innerHTML = `
+        <div class="save-list-info" style="width: 100%; flex-direction: row; justify-content: space-between; margin-bottom: 8px;">
+          <span class="save-list-name">${r.name}</span>
+          <span style="font-size:12px; color:var(--text-muted);">参考价: ${basePrice} 元</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; width:100%;">
+          <span style="font-size:13px;">定价:</span>
+          <input type="number" min="0" class="menu-price-input" data-id="${rId}" value="${currentPrice}" style="width: 70px; padding:4px; margin-bottom:0; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-screen); color:var(--text-main); font-family:inherit;">
+          <button class="cmd-btn ${isOnMenu ? 'btn-remove' : 'btn-add'}" data-id="${rId}" style="margin-left:auto; color:${isOnMenu ? '#f85149' : 'var(--accent-green)'}; border-color:${isOnMenu ? '#f85149' : 'var(--accent-green)'};">
+            ${isOnMenu ? '下架' : '上架'}
+          </button>
+        </div>
+      `;
+
+      const btn = item.querySelector("button"), input = item.querySelector("input");
+      
+      btn.onclick = () => {
+        const price = Number(input.value);
+        if (isNaN(price) || price < 0) return alert("请输入合法的价格！");
+        if (isOnMenu) delete state.menu[rId];
+        else state.menu[rId] = price;
+        renderMenuList();
+      };
+
+      input.oninput = () => {
+        const price = Number(input.value);
+        if (!isNaN(price) && price >= 0) {
+          if (state.menu[rId] !== undefined) {
+            state.menu[rId] = price;
+          }
+        }
+      };
+
+      menuListArea.appendChild(item);
+    });
+  }
+
   // ==================== 主题切换 ====================
   const themeBtn = document.getElementById("theme-btn");
   function initTheme() {

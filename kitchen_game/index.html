@@ -11,12 +11,14 @@
     --bg-main: #f6f8fa; --bg-panel: #ffffff; --bg-screen: #ffffff; --text-main: #24292f;
     --text-muted: #57606a; --border-color: #d0d7de; --btn-bg: #f6f8fa; --btn-hover: #eaeef2;
     --accent-blue: #0969da; --accent-green: #1a7f37; --accent-purple: #8250df;
+    --accent-yellow: #9a6700;
   }
   /* 深色模式 */
   [data-theme="dark"] {
     --bg-main: #0d1117; --bg-panel: #161b22; --bg-screen: #010409; --text-main: #c9d1d9;
     --text-muted: #8b949e; --border-color: #30363d; --btn-bg: #21262d; --btn-hover: #30363d;
     --accent-blue: #58a6ff; --accent-green: #3fb950; --accent-purple: #d2a8ff;
+    --accent-yellow: #e3b341;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -69,12 +71,12 @@
   .empty { color: var(--text-muted); font-size: 12px; font-style: italic; }
   #hint { font-size: 12px; color: var(--text-muted); flex-shrink: 0; min-height: 1em; }
 
-  /* 存档弹窗 */
-  #save-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
+  /* 弹窗通用 */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
   .modal-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; width: 90%; max-width: 400px; }
   .modal-content h3 { color: var(--text-main); margin-bottom: 15px; font-size: 18px; }
-  #save-name-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
-  #save-name-input:focus { border-color: var(--accent-blue); }
+  #save-name-input, .menu-price-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #save-name-input:focus, .menu-price-input:focus { border-color: var(--accent-blue); }
   .save-list-item { background: var(--btn-bg); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
   .save-list-info { display: flex; flex-direction: column; }
   .save-list-name { color: var(--text-main); font-weight: bold; font-size: 14px; }
@@ -102,12 +104,16 @@
   <div class="section">
     <div class="section-title">基础操作</div>
     <div id="commands-bar" class="bar" style="margin-bottom: 6px;"></div>
-    <button id="btn-open-save" class="cmd-btn" style="color: var(--accent-green); border-color: var(--accent-green); margin-right: 6px;">💾 保存进度</button>
-    <button id="btn-open-load" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">📂 读取存档</button>
+    <div class="bar">
+      <button id="btn-open-save" class="cmd-btn" style="color: var(--accent-green); border-color: var(--accent-green);">💾 保存进度</button>
+      <button id="btn-open-load" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">📂 读取存档</button>
+      <button id="btn-open-menu" class="cmd-btn" style="color: var(--accent-yellow); border-color: var(--accent-yellow);">📋 管理菜单</button>
+    </div>
   </div>
   <div id="hint"></div>
 
-  <div id="save-modal">
+  <!-- 存档弹窗 -->
+  <div id="save-modal" class="modal-overlay">
     <div class="modal-content">
       <h3 id="modal-title">存档</h3>
       <div id="save-input-area" style="display: none;">
@@ -118,6 +124,17 @@
       <button id="btn-close-modal" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
     </div>
   </div>
+
+  <!-- 菜单管理弹窗 -->
+  <div id="menu-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <h3>📋 菜单定价管理</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">把研发出的菜加入菜单，客人只会点这些菜。如果你的标价超过客人的心理极限，客人会掀桌走人！</p>
+      <div id="menu-list-area" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;"></div>
+      <button id="btn-close-menu" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
   <script src="engine.js"></script>
   <script src="main.js"></script>
 </body>

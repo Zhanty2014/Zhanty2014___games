@@ -1,5 +1,5 @@
 /* ============================================================
- * engine.js —— 虚拟机（解释器）2.0 数据驱动版
+ * engine.js —— 虚拟机（解释器）3.0 菜单博弈版
  * ============================================================ */
 const VM = (function () {
   let DATA = null;
@@ -72,6 +72,11 @@ const VM = (function () {
       const val = getPath(ctx, k) ?? getPath(state, k);
       return val === cond[k];
     });
+  }
+
+  // 生成随机整数
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
   const OPS = {
@@ -168,22 +173,31 @@ const VM = (function () {
 
       const def = DATA.npcs[npcId];
       if (!def) return;
-      
-      if (state.unlockedRecipes.length === 0) {
-        out(`${def.name || npcId}推门进来，看了看空荡荡的菜单：“不是咋没菜，走了走了。”`, "sys");
+
+      // 检查菜单里有没有菜
+      const menuIds = Object.keys(state.menu);
+      if (menuIds.length === 0) {
+        out(`${def.name || npcId}推门进来，看了看空荡荡的菜单：“老板，你连菜都没上架，开什么店？”然后走了。`, "sys");
         return;
       }
 
-      const randomIndex = Math.floor(Math.random() * state.unlockedRecipes.length);
-      const randomRecipeId = state.unlockedRecipes[randomIndex];
+      // 从菜单里随机点一个
+      const randomRecipeId = menuIds[Math.floor(Math.random() * menuIds.length)];
       const recipeDef = DATA.recipes[randomRecipeId];
-      
+      const basePrice = recipeDef?.price || 10;
+
+      // 生成客人的心理价位（基础价上下浮动 3 块钱）
+      const idealPrice = basePrice + rand(-3, 3);
+      const maxPrice = idealPrice + 2; // 最高能接受的极限
+
       const npc = { 
         id: npcId, 
         name: def.name || npcId, 
         patience: def.patience ?? 60,
         order: randomRecipeId,
-        orderName: recipeDef ? recipeDef.name : randomRecipeId
+        orderName: recipeDef ? recipeDef.name : randomRecipeId,
+        idealPrice: idealPrice,
+        maxPrice: maxPrice
       };
       
       state.npcs.push(npc);
@@ -313,7 +327,8 @@ const VM = (function () {
       rating: start.rating ?? 5,
       inv: (start.inv || []).map(id => ({ id, state: "raw" })),
       items: {}, npcs: [], flags: {},
-      unlockedRecipes: (start.unlockedRecipes || []).slice()
+      unlockedRecipes: (start.unlockedRecipes || []).slice(),
+      menu: {} // 新增：菜单状态
     };
     if (start.items) {
       for (const id in start.items) {
@@ -403,6 +418,7 @@ const VM = (function () {
       }
     },
     
+    // 结算：包含菜单价格与心理价位博弈
     serve: (npcId, itemId) => {
       const npcIndex = state.npcs.findIndex(n => n.id === npcId);
       if (npcIndex < 0) return;
@@ -414,12 +430,32 @@ const VM = (function () {
         return;
       }
 
+      const playerPrice = state.menu[npc.order];
+
       if (item.id === npc.order) {
-        // 修复浮点数精度问题，并防止0元被吞
-        const price = DATA.recipes[npc.order]?.price ?? 30;
-        state.money += price;
+        if (playerPrice === undefined) {
+           out(`你试图把这道菜端给 ${npc.name}，但他看了看菜单：“这菜你都没上架，我不要！”`, "sys");
+           return;
+        }
+
+        if (playerPrice > npc.maxPrice) {
+          // 太贵了，客人不吃
+          out(`你把【${item.name}】端给了 ${npc.name}。标价 ${playerPrice} 元。`, "sys");
+          out(`${npc.name}瞪大了眼睛：“这么贵？你怎么不去抢！我心理价位最多 ${npc.maxPrice} 元！”`, "sys");
+          npc.patience = Math.max(0, npc.patience - 10); // 扣耐心
+          return;
+        }
+
+        // 接受交易
+        state.money += playerPrice;
         out(`你把【${item.name}】端给了 ${npc.name}。`, "sys");
-        out(`${npc.name}大快朵颐，非常满意！+${price} 元`, "sys");
+        
+        if (playerPrice <= npc.idealPrice) {
+           out(`${npc.name}觉得物超所值，痛快地付了 ${playerPrice} 元！（心理预期 ${npc.idealPrice} 元）`, "sys");
+        } else {
+           out(`${npc.name}虽然觉得有点小贵，但还是勉强付了 ${playerPrice} 元。`, "sys");
+        }
+        
         delete state.items[itemId];
         state.npcs.splice(npcIndex, 1);
       } else {
@@ -442,7 +478,6 @@ const VM = (function () {
         return;
       }
 
-      // 检查是否缺少工具
       if (actionConfig.requireTools) {
         for (const t of actionConfig.requireTools) {
           if (!state.inv.some(i => i.id === t)) {
@@ -504,6 +539,9 @@ const VM = (function () {
         return false;
       }
       state = save.state; // 恢复状态
+      // 兼容旧存档
+      if (!state.menu) state.menu = {}; 
+      
       out(`📂 成功读取存档【${save.name}】！`, "sys");
       const room = DATA.rooms[state.room];
       if (room) out(`—— ${room.name} ——\n${room.desc}`, "sys");
