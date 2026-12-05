@@ -122,5 +122,13 @@
     },
     "result": "stir_fried_shredded_potatoes",
     "price": 12
+  },
+  "cooked_carrot_1": {
+    "name": "蒸胡萝卜",
+    "ingredients": {
+      "carrot": "cooked1"
+    },
+    "result": "cooked_carrot_1",
+    "price": 6
   }
 }

@@ -21,6 +21,7 @@
     "name": "早市",
     "desc": "清晨的菜市场热闹非凡。开发1.0暂时免费。",
     "shop": [
+      { "id": "carrot", "price": 0 },
       { "id": "tomato", "price": 0 },
       { "id": "egg", "price": 0 },
       { "id": "tea", "price": 0 },

@@ -66,11 +66,15 @@
       "washed": { 
         "desc": "洗净的茶叶", 
         "actions": { 
-          "切": { "next": "chopped", "requireTools": ["knife"], "success": "咔嚓——茶叶切好了。", "fail": "没有菜刀切不了茶叶。" },
-          "炒": { "next": "cooked", "requireTools": ["pan"], "delay": 3000, "pending": "你把茶叶倒进锅里，油花滋啦响……", "success": "叮！茶叶炒熟了，香气扑鼻。", "fail": "没有铁锅炒不了菜。" } 
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "咔嚓——茶叶切好了。", "fail": "没有菜刀切不了茶叶。" }
         } 
       },
-      "chopped": { "desc": "切好的茶叶?" },
+      "chopped": {
+         "desc": "切好的茶叶?",
+         "actions":{
+          "炒": { "next": "cooked", "requireTools": ["pan"], "delay": 3000, "pending": "你把茶叶倒进锅里，油花滋啦响……", "success": "叮！茶叶炒熟了，香气扑鼻。", "fail": "没有铁锅炒不了菜。" } 
+         }
+        },
       "cooked": { "desc": "炒好的茶叶？！" }
     }
   },
@@ -151,16 +155,65 @@
       "washed": { 
         "desc": "洗过的水（变得更水了？）", 
         "actions": { 
-          "切": { "next": "chopped", "requireTools": ["knife"], "success": "咔嚓——水切好了。", "fail": "没有菜刀切不了水。" },
-          "炒": { "next": "cooked", "requireTools": ["pan"], "delay": 3000, "pending": "你把水倒进锅里，油花滋啦响……", "success": "叮！水炒熟了，香气扑鼻。", "fail": "没有铁锅炒不了菜。" }
-        } 
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "咔嚓——水切好了。", "fail": "没有菜刀切不了水。" }
+        }
       },
-      "chopped": { "desc": "切开的水？（恢复了原样）" },
+      "chopped": {
+         "desc": "切开的水？（恢复了原样）",
+         "actions":{
+          "炒": { "next": "cooked", "requireTools": ["pan"], "delay": 3000, "pending": "你把水倒进锅里，油花滋啦响……", "success": "叮！水炒熟了，香气扑鼻。", "fail": "没有铁锅炒不了水。" } 
+         }
+       },
       "cooked": { "desc": "炒熟的水蒸气" },
       "boiled": { "desc": "一壶沸腾的热水" }
     }
   },
-
+  "carrot": {
+  "name": "胡萝卜",
+  "states": {
+    "raw": {
+      "desc": "带泥的胡萝卜",
+      "actions": {
+        "洗": { "next": "washed", "success": "哗啦哗啦，你把胡萝卜洗干净了。" }
+      }
+    },
+    "washed": {
+      "desc": "洗干净的胡萝卜",
+      "actions": {
+        "切": { "next": "chopped1", "requireTools": ["knife"], "success": "咔嚓咔嚓，你把胡萝卜切成了厚度均匀的胡萝卜片。", "fail": "没有刀切不了胡萝卜哦。" },
+        "煮": { "next": "cooked1", "requireTools": ["pan"], "delay": 3000, "pending": "正在煮胡萝卜...", "success": "咕噜咕噜，你把整条胡萝卜煮熟了。", "fail": "没有锅煮不了胡萝卜。" }
+      }
+    },
+    "chopped1": {
+      "desc": "切成片的胡萝卜",
+      "actions": {
+        "切": { "next": "chopped2", "requireTools": ["knife"], "success": "咔嚓咔嚓，你把胡萝卜片切成了一条条长度均匀的丝。", "fail": "没有刀切不了胡萝卜哦。" },
+        "炒": { "next": "cooked2", "requireTools": ["pan"], "delay": 3000, "pending": "正在炒胡萝卜片中。", "success": "你把胡萝卜片炒熟了。", "fail": "没有锅炒不了胡萝卜片。" }
+      }
+    },
+    "cooked1": {
+      "desc": "蒸熟的胡萝卜"    },
+    "chopped2": {
+      "desc": "切成条的胡萝卜",
+      "actions": {
+        "切": { "next": "chopped3", "requireTools": ["knife"], "success": "咔嚓咔嚓，你把胡萝卜丝切成了丁。", "fail": "没有刀切不了胡萝卜丝哦。" },
+        "炒": { "next": "cooked3", "requireTools": ["pan"], "delay": 3000, "pending": "正在炒胡萝卜丝！", "success": "你把胡萝卜丝炒熟了。", "fail": "没有锅炒不了胡萝卜丝。" }
+      }
+    },
+    "chopped3": {
+      "desc": "切成丁的胡萝卜",
+      "actions": {
+        "炒": { "next": "cooked4", "requireTools": ["pan"], "delay": 3000, "pending": "正在炒胡萝卜丁！", "success": "你把胡萝卜丁炒熟了。", "fail": "没有锅炒不了胡萝卜丁。" }
+      }
+    },
+    "cooked2": {
+      "desc": "炒好的胡萝卜片"    },
+    "cooked3": {
+      "desc": "炒好的胡萝卜丝"    },
+    "cooked4": {
+      "desc": "炒好的胡萝卜丁"    }
+  }
+},
   "tea_egg": { "name": "茶叶蛋", "states": { "dish": { "desc": "香气扑鼻的茶叶蛋" } } },
   "tomato_egg": { "name": "番茄炒蛋", "states": { "dish": { "desc": "热腾腾的番茄炒蛋" } } },
   "water_egg": { "name": "水煮蛋", "states": { "dish": { "desc": "剥好壳的水煮蛋" } } },
@@ -175,5 +228,16 @@
   "mashed_potato_raw": { "name": "土豆带泥?", "states": { "dish": { "desc": "土豆带泥（这玩意能吃？）" } } },
   "air_water": { "name": "不烧心的水蒸气", "states": { "dish": { "desc": "不烧心的水蒸气（来来来你告诉我怎么吃）" } } },
   "tomato_egg_rice": { "name": "番茄盖饭", "states": { "dish": { "desc": "美味的番茄盖饭" } } },
-  "stir_fried_shredded_potatoes": { "name": "炒土豆丝", "states": { "dish": { "desc": "美味的脆脆的炒土豆丝" } } }
+  "stir_fried_shredded_potatoes": { "name": "炒土豆丝", "states": { "dish": { "desc": "美味的脆脆的炒土豆丝" } } },
+  "cooked_carrot_1": {
+  "name": "蒸熟的胡萝卜",
+    "states": {
+      "dish": {
+        "desc": "香喷喷的蒸熟的胡萝卜",
+        "actions": {
+        }
+      }
+    }
+  }
+
 }
