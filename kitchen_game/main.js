@@ -43,14 +43,34 @@
   function renderShop() {
     const state = VM.getState(), data = VM.getData();
     if (state.room !== "market") { shopSection.style.display = "none"; return; }
+    const keepTop = shopBar.scrollTop; // 每 800ms 重建会清空列表，得把滚动位置还回去
     shopSection.style.display = "block"; shopBar.innerHTML = "";
-    const shopItems = data.rooms.market?.shop || [];
-    if (shopItems.length === 0) { shopBar.innerHTML = '<span class="empty">今天没有商品。</span>'; return; }
-    for (const item of shopItems) {
-      const def = data.items[item.id] || {}, btn = document.createElement("button"); btn.className = "item-btn"; btn.textContent = `买 ${def.name || item.id} (${item.price}元)`;
-      btn.onclick = () => { if (VM.buy(item.id, item.price)) renderInventory(); };
-      shopBar.appendChild(btn);
+
+    const market = data.rooms.market || {};
+    // 兼容旧结构：没有 stalls 时按单个摊位处理
+    const stalls = market.stalls || [{ name: "商品", items: market.shop || [] }];
+    if (stalls.length === 0) { shopBar.innerHTML = '<span class="empty">今天没有开张。</span>'; return; }
+
+    for (const stall of stalls) {
+      const wrap = document.createElement("div"); wrap.className = "stall";
+      const title = document.createElement("div"); title.className = "stall-title"; title.textContent = stall.name;
+      wrap.appendChild(title);
+
+      const row = document.createElement("div"); row.className = "bar";
+      const goods = stall.items || [];
+      if (goods.length === 0) {
+        row.innerHTML = '<span class="empty">今天没货，明天再来看看。</span>';
+      }
+      for (const item of goods) {
+        const def = data.items[item.id] || {}, btn = document.createElement("button");
+        btn.className = "item-btn"; btn.textContent = `买 ${def.name || item.id} (${item.price}元)`;
+        btn.onclick = () => { if (VM.buy(item.id, item.price)) renderInventory(); };
+        row.appendChild(btn);
+      }
+      wrap.appendChild(row);
+      shopBar.appendChild(wrap);
     }
+    shopBar.scrollTop = keepTop;
   }
 
   function renderItems() {
@@ -248,7 +268,311 @@
   };
   initTheme();
 
+  // ==================== 菜谱大全 ====================
+  const recipeBtn = document.getElementById("recipe-btn"), recipeModal = document.getElementById("recipe-modal"), recipeBody = document.getElementById("recipe-body");
+  if (recipeBtn && recipeModal) {
+    document.getElementById("btn-close-recipe").onclick = () => recipeModal.style.display = "none";
+    recipeBtn.onclick = () => { renderRecipeBook(); recipeModal.style.display = "flex"; };
+  }
+
+  function ingLabel(data, id, st) {
+    const def = data.items[id] || {}, sd = (def.states || {})[st] || {};
+    return sd.desc || def.name || id;
+  }
+
+  function renderRecipeBook() {
+    const data = VM.getData();
+    const list = Object.keys(data.recipes).map(id => Object.assign({ id }, data.recipes[id])).sort((a, b) => a.price - b.price);
+    if (!list.length) { recipeBody.innerHTML = '<div class="empty">还没有菜谱。</div>'; return; }
+    const rows = list.map(r => {
+      const ings = Object.keys(r.ingredients).map(i => ingLabel(data, i, r.ingredients[i])).join(" ＋ ");
+      return `<div class="recipe-row"><div class="recipe-top"><span class="recipe-name">${r.name}</span><span class="recipe-price">${r.price} 元</span></div><div class="recipe-ing">${ings}</div></div>`;
+    }).join("");
+    recipeBody.innerHTML = `<div class="empty" style="margin-bottom:6px;">共 ${list.length} 道，按售价从低到高</div>` + rows;
+  }
+
+  // ==================== 更新日志 ====================
+  const updateBtn = document.getElementById("update-btn"), updateModal = document.getElementById("update-modal"), updateBody = document.getElementById("update-body");
+  if (updateBtn && updateModal) {
+    document.getElementById("btn-close-update").onclick = () => updateModal.style.display = "none";
+    updateBtn.onclick = () => { updateModal.style.display = "flex"; };
+    fetch("./data/gengxin.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(log => {
+      const entries = log.entries || (Array.isArray(log) ? log : []);
+      updateBody.innerHTML = entries.map(e => `
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">v${e.version || ""}</span><span class="log-date">${e.date || ""}</span></div>
+          <ul>${(e.changes || []).map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>`).join("") || '<div class="empty">暂无更新内容。</div>';
+    }).catch(() => { updateBtn.style.display = "none"; });
+  }
+
   // ==================== 封面 ====================
   const cover = document.getElementById("cover"), startBtn = document.getElementById("start-btn");
-  startBtn.onclick = () => { cover.classList.add("hidden"); setTimeout(() => cover.remove(), 500); };
+  const askModal = document.getElementById("ask-modal");
+  startBtn.onclick = () => {
+    cover.classList.add("hidden");
+    setTimeout(() => cover.remove(), 500);
+    // 每次开新档都问一次会不会玩
+    setTimeout(() => { askModal.style.display = "flex"; }, 700);
+  };
+  document.getElementById("ask-yes").onclick = () => { askModal.style.display = "none"; Tutorial.start(); };
+  document.getElementById("ask-no").onclick = () => { askModal.style.display = "none"; };
+
+  // ==================== 游戏内新手引导 ====================
+  const Tutorial = (function () {
+    const S = () => VM.getState();
+    const hasInv = id => S().inv.some(i => i.id === id);
+    const onTable = id => !!S().items[id];
+    const stateOf = id => (S().items[id] || {}).state;
+    const btnByText = (sel, text) => {
+      const list = document.querySelectorAll(sel);
+      for (const el of list) if (el.textContent.includes(text)) return el;
+      return null;
+    };
+    const buyBtn = id => btnByText("#shop-bar .item-btn", "买 " + ((VM.getData().items[id] || {}).name || id));
+    const firstMissing = ids => { for (const id of ids) if (!hasInv(id)) { const b = buyBtn(id); if (b) return b; } return null; };
+
+    const STEPS = [
+      { target: () => btnByText("#map-bar .map-btn", "早市"), text: "跟着点就行。<br>先点「<b>早市</b>」，菜和刀都在那儿。" },
+      {
+        target: () => firstMissing(["knife", "pan"]),
+        need: () => hasInv("knife") && hasInv("pan"),
+        text: "在<b>杂货摊</b>把「<b>菜刀</b>」和「<b>铁锅</b>」都买下。<br>两样缺一不可，只买一样过不去。"
+      },
+      {
+        target: () => firstMissing(["tomato", "egg"]),
+        need: () => hasInv("tomato") && hasInv("egg"),
+        text: "再买「<b>番茄</b>」和「<b>鸡蛋</b>」，两样都要。<br>番茄在瓜果摊，鸡蛋在干货摊。"
+      },
+      { target: () => btnByText("#map-bar .map-btn", "厨房"), text: "回「<b>厨房</b>」。台面是这游戏唯一的工作台。" },
+      {
+        target: () => document.querySelector("#inventory-bar"),
+        need: () => onTable("tomato") && onTable("egg"),
+        text: "点背包里的<b>番茄</b>和<b>鸡蛋</b>，它们会自己摆上台面。<br>台面上得有两样东西才能继续。"
+      },
+      {
+        target: () => document.querySelector("#items-bar"),
+        need: () => selectedItemId === "tomato" || selectedItemId === "egg",
+        text: "点台面上的食材<b>选中</b>它，下面才会冒出它能做的事。"
+      },
+      {
+        target: () => document.querySelector("#scene-actions-bar"),
+        need: () => stateOf("tomato") === "cooked" && stateOf("egg") === "cooked",
+        text: "按「<b>洗 → 切 → 炒</b>」把番茄和鸡蛋都做到「炒熟」。<br>每样都要走完这三步，炒要等 3 秒。"
+      },
+      {
+        target: () => btnByText("#commands-bar .cmd-btn", "研发"),
+        need: () => S().unlockedRecipes.includes("tomato_egg"),
+        text: "两样都炒熟、同时摆在台面上，再点「<b>研发</b>」。<br>第一次做成会顺手解锁配方。"
+      },
+      { target: () => document.querySelector("#btn-open-menu"), text: "点「<b>📋 管理菜单</b>」，给番茄炒蛋定个价（参考 14 元）。" },
+      {
+        target: () => document.querySelector("#menu-list-area"),
+        need: () => S().menu["tomato_egg"] !== undefined,
+        text: "填好价格后点「<b>上架</b>」。<br>没上架的菜，客人不会点。"
+      },
+      { target: () => document.querySelector("#btn-close-menu"), text: "点「<b>关闭</b>」收起菜单窗口。" },
+      { target: () => btnByText("#map-bar .map-btn", "餐厅"), text: "去「<b>餐厅</b>」招呼客人。" },
+      {
+        target: () => btnByText("#commands-bar .cmd-btn", "来客"),
+        need: () => S().npcs.length > 0,
+        text: "点「<b>来客</b>」，等顾客推门进来。"
+      },
+      {
+        target: () => document.querySelector("#npcs-section"),
+        need: () => S().npcs.length === 0,
+        text: "先点<b>顾客</b>，再点台面上做好的<b>菜</b>，最后点「<b>出餐</b>」。<br>标价别超他心理上限，不然掀桌走人。"
+      }
+    ];
+    let idx = 0, timer = null, glow = null, tip = null, active = false;
+
+    function resolve(step) {
+      if (!step) return null;
+      if (step.target) return step.target();
+      if (step.match) return btnByText(step.sel, step.match);
+      return document.querySelector(step.sel);
+    }
+
+    let lastAutoScroll = -1, lastScrollAt = 0, scrollRepaint = null;
+
+    // 找最近的可滚动祖先（早市摊列表、背包横条等）
+    function scrollParentOf(el) {
+      let p = el.parentElement;
+      while (p && p !== document.body && p !== document.documentElement) {
+        const cs = getComputedStyle(p);
+        const canY = /(auto|scroll)/.test(cs.overflowY) && p.scrollHeight - p.clientHeight > 2;
+        const canX = /(auto|scroll)/.test(cs.overflowX) && p.scrollWidth - p.clientWidth > 2;
+        if (canY || canX) return p;
+        p = p.parentElement;
+      }
+      return null;
+    }
+
+    // 手动滚动：先滚容器，再滚整页
+    function scrollTo(el) {
+      const p = scrollParentOf(el);
+      if (p) {
+        const er = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+        p.scrollTop += (er.top - pr.top) - (pr.height - er.height) / 2;
+        p.scrollLeft += (er.left - pr.left) - (pr.width - er.width) / 2;
+      }
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.top < 8 || r.bottom > vh - 8) {
+        const y = window.scrollY + r.top - Math.max(8, (vh - r.height) / 2);
+        window.scrollTo(0, Math.max(0, y));
+      }
+    }
+
+    // 目标没露出来就滚过去。注意要同时判断「视口」和「滚动容器」两条边界：
+    // 元素可能位置在视口内，但被上面那个 overflow 容器裁掉了（早市列表就是这样）
+    function keepInView(el) {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return false;
+      const vh = window.innerHeight || document.documentElement.clientHeight, vw = window.innerWidth;
+      let hidden = r.top < 8 || r.bottom > vh - 8 || r.left < 8 || r.right > vw - 8;
+      const p = scrollParentOf(el);
+      if (p) {
+        const pr = p.getBoundingClientRect();
+        if (r.top < pr.top + 4 || r.bottom > pr.bottom - 4 || r.left < pr.left + 4 || r.right > pr.right - 4) hidden = true;
+      }
+      if (!hidden) return false;
+      // 同一步短时间内不反复拉扯
+      if (lastAutoScroll === idx && Date.now() - lastScrollAt < 1200) return false;
+      lastAutoScroll = idx; lastScrollAt = Date.now();
+      scrollTo(el);
+      return true;
+    }
+
+    function paint() {
+      const step = STEPS[idx];
+      if (!step) return finish();
+      // 有硬性条件的步骤：条件满足才放行，点错东西不会过
+      if (step.need && step.need()) return show(idx + 1);
+      const el = resolve(step);
+      const scrolled = keepInView(el);
+      const r = el ? el.getBoundingClientRect() : null;
+      if (r && r.width > 0 && r.height > 0) {
+        glow.style.display = "block";
+        glow.style.top = (r.top - 4) + "px";
+        glow.style.left = (r.left - 4) + "px";
+        glow.style.width = (r.width + 8) + "px";
+        glow.style.height = (r.height + 8) + "px";
+        const tw = tip.offsetWidth || 300, th = tip.offsetHeight || 120, vw = window.innerWidth, vh = window.innerHeight;
+        const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+        const left = clamp(r.left, 8, vw - tw - 8);
+        // 别盖住这一步要用的东西。台面（菜品）最要紧，背包次之，命令栏再次
+        const reserved = [["items-bar", 3], ["inventory-bar", 1.5], ["commands-bar", 0.5]]
+          .map(([id, weight]) => {
+            const b = document.getElementById(id);
+            if (!b || b.offsetParent === null || b === el || b.contains(el)) return null;
+            const q = b.getBoundingClientRect();
+            return q.width > 0 && q.height > 0 ? { q, weight } : null;
+          })
+          .filter(Boolean);
+        const cands = [
+          { top: r.bottom + 10, left },                                  // 下
+          { top: r.top - th - 10, left },                                // 上
+          { top: clamp(r.top, 8, vh - th - 8), left: r.right + 12 },     // 右
+          { top: clamp(r.top, 8, vh - th - 8), left: r.left - tw - 12 }, // 左
+          { top: 8, left: 8 },                                           // 左上角兜底
+          { top: 8, left: clamp(vw - tw - 12, 8, vw - tw - 8) },         // 右上角兜底
+          { top: clamp(vh - th - 12, 8, vh - th - 8), left: 8 }          // 左下角兜底
+        ];
+        const fits = c => c.top >= 8 && c.top + th <= vh - 8 && c.left >= 8 && c.left + tw <= vw - 8;
+        const penalty = c => reserved.reduce((s, { q, weight }) =>
+          s + (c.left < q.right && c.left + tw > q.left && c.top < q.bottom && c.top + th > q.top ? weight : 0), 0);
+        // 同样“干净”的情况下，优先离目标近的
+        const dist = c => Math.abs(c.top + th / 2 - (r.top + r.height / 2)) / 240;
+        let best = cands[0], bestScore = -1e9;
+        for (const c of cands) {
+          const score = (fits(c) ? 6 : 0) - penalty(c) - dist(c);
+          if (score > bestScore) { bestScore = score; best = c; }
+        }
+        // 硬保险：台面是点菜的地方，绝不能被提示框压住
+        const ib = document.getElementById("items-bar");
+        if (ib && ib !== el && !ib.contains(el)) {
+          const b = ib.getBoundingClientRect();
+          const covers = best.left < b.right && best.left + tw > b.left && best.top < b.bottom && best.top + th > b.top;
+          if (covers) best = { top: 8, left: clamp(r.left, 8, vw - tw - 8) };
+        }
+        tip.style.top = best.top + "px"; tip.style.left = best.left + "px";
+      } else {
+        // 目标还没出现，提示框居中显示
+        glow.style.display = "none";
+        tip.style.top = "50%"; tip.style.left = "50%";
+        tip.style.transform = "translate(-50%, -50%)";
+        return;
+      }
+      tip.style.transform = "none";
+    }
+
+    function show(n) {
+      idx = n;
+      const step = STEPS[idx];
+      if (!step) return finish();
+      tip.querySelector(".tut-tip-step").textContent = `新手引导 ${idx + 1} / ${STEPS.length}`;
+      tip.querySelector(".tut-tip-text").innerHTML = step.text;
+      const nextBtn = tip.querySelector(".tut-next");
+      nextBtn.textContent = idx === STEPS.length - 1 ? "完成" : "下一步";
+      // 需要按步骤真做对的环节，不给“下一步”偷懒
+      nextBtn.style.display = step.need ? "none" : "";
+      tip.style.display = "block";
+      paint();
+    }
+
+    function next() { if (!active) return; show(idx + 1); }
+
+    function finish() {
+      active = false;
+      clearInterval(timer);
+      clearTimeout(scrollRepaint); lastAutoScroll = -1;
+      document.removeEventListener("click", onClick, true);
+      if (glow) glow.remove();
+      if (tip) tip.remove();
+      glow = tip = null;
+      VM.out("🎓 引导结束。想再看一遍，点基础操作里的「🎓 新手引导」。", "sys");
+    }
+
+    function stop(silent) {
+      if (!silent) finish();
+      else { active = false; clearInterval(timer); document.removeEventListener("click", onClick, true); if (glow) glow.remove(); if (tip) tip.remove(); glow = tip = null; }
+    }
+
+    function onClick(e) {
+      if (!active) return;
+      const step = STEPS[idx];
+      if (!step || step.need) return; // 有条件校验的步骤只认条件，不认点击
+      const el = resolve(step);
+      if (el && (el === e.target || el.contains(e.target))) setTimeout(next, 120);
+    }
+
+    function start(force) {
+      if (active) { active = false; clearInterval(timer); document.removeEventListener("click", onClick, true); if (glow) glow.remove(); if (tip) tip.remove(); glow = tip = null; }
+      active = true; idx = 0;
+      glow = document.createElement("div"); glow.className = "tut-glow";
+      tip = document.createElement("div"); tip.className = "tut-tip";
+      tip.innerHTML = '<div class="tut-tip-step"></div><div class="tut-tip-text"></div>' +
+        '<div class="tut-tip-bar"><button class="tut-skip">跳过教程</button><button class="tut-next">下一步</button></div>';
+      document.body.appendChild(glow);
+      document.body.appendChild(tip);
+      tip.querySelector(".tut-skip").onclick = () => stop(false);
+      tip.querySelector(".tut-next").onclick = next;
+      document.addEventListener("click", onClick, true);
+      timer = setInterval(paint, 400);
+      show(0);
+      return true;
+    }
+
+    return { start, stop: () => stop(true), active: () => active };
+  })();
+
+  // 手动重看引导（不受“已完成”标记限制）
+  const replayBtn = document.getElementById("btn-replay-tutorial") || document.getElementById("btn-tutorial");
+  if (replayBtn) replayBtn.onclick = () => {
+    const a = document.getElementById("ask-modal");
+    if (a) a.style.display = "none";
+    Tutorial.start(true);
+  };
 })();

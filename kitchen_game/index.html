@@ -22,12 +22,12 @@
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     background: var(--bg-main); color: var(--text-main);
     font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
     font-size: 15px; line-height: 1.6; display: flex; flex-direction: column;
-    padding: 12px; gap: 8px; height: 100vh; overflow: hidden;
+    padding: 12px 12px 28px; gap: 8px; min-height: 100vh; overflow-x: hidden; overflow-y: auto;
     transition: background 0.3s, color 0.3s;
   }
 
@@ -48,7 +48,66 @@
   #start-btn { font: inherit; font-size: 20px; padding: 12px 36px; border-radius: 8px; cursor: pointer; border: 2px solid var(--accent-green); background: rgba(63,185,80,0.1); color: var(--accent-green); transition: all 0.2s; }
   #start-btn:hover { background: var(--accent-green); color: #fff; }
 
-  #screen { flex: 1; min-height: 0; overflow-y: auto; white-space: pre-wrap; word-break: break-word; padding: 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
+  .cover-ghost {
+    margin-top: 12px; font: inherit; font-size: 13px; padding: 7px 18px; border-radius: 8px;
+    cursor: pointer; background: transparent; border: 1px solid var(--border-color);
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .cover-ghost:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  /* 更新日志 */
+  .log-entry { margin-bottom: 16px; }
+  .log-entry:last-child { margin-bottom: 0; }
+  .log-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .log-ver { font-size: 14px; font-weight: bold; color: var(--accent-blue); }
+  .log-date { font-size: 12px; color: var(--text-muted); }
+  .log-entry ul { padding-left: 18px; }
+  .log-entry li { font-size: 13px; line-height: 1.8; color: var(--text-main); }
+
+  /* 菜谱大全 */
+  .recipe-row { padding: 7px 0; border-bottom: 1px dashed var(--border-color); }
+  .recipe-row:last-child { border-bottom: none; }
+  .recipe-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .recipe-name { font-size: 14px; font-weight: bold; color: var(--text-main); }
+  .recipe-price { font-size: 13px; color: var(--accent-green); white-space: nowrap; }
+  .recipe-ing { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* 新手教程 */
+  .tut-step { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border-color); }
+  .tut-step:last-child { border-bottom: none; }
+  .tut-num {
+    flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+    background: var(--accent-blue); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+  }
+  .tut-text { font-size: 13px; line-height: 1.75; color: var(--text-main); }
+  .tut-text b { color: var(--accent-green); }
+  .tut-note {
+    margin-top: 12px; padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.7;
+    background: var(--btn-bg); border: 1px solid var(--border-color); color: var(--text-muted);
+  }
+
+  /* 游戏内引导 */
+  .tut-glow {
+    position: fixed; z-index: 10050; pointer-events: none; border-radius: 8px;
+    border: 2px solid var(--accent-green); box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+    transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s;
+  }
+  .tut-tip {
+    position: fixed; z-index: 10051; max-width: 300px; background: var(--bg-panel);
+    border: 1px solid var(--accent-green); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .tut-tip-text { font-size: 13px; line-height: 1.7; color: var(--text-main); }
+  .tut-tip-step { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .tut-tip-bar { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .tut-tip-bar button {
+    font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-main);
+  }
+  .tut-tip-bar .tut-next { border-color: var(--accent-green); color: var(--accent-green); }
+  .tut-tip-bar .tut-skip { border-color: transparent; background: transparent; color: var(--text-muted); }
+
+  #screen { flex: 1 1 auto; min-height: 130px; max-height: 42vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; padding: 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
   .line { margin: 2px 0; }
   .line.echo { color: var(--accent-blue); }
   .line.sys { color: var(--text-muted); font-style: italic; }
@@ -69,6 +128,12 @@
   .scene-btn:hover { background: rgba(130, 80, 223, 0.2); }
   
   .empty { color: var(--text-muted); font-size: 12px; font-style: italic; }
+
+  /* 早市摊位 */
+  #shop-bar { max-height: min(34vh, 300px); overflow-y: auto; padding-right: 4px; }
+  .stall { margin-bottom: 6px; }
+  .stall-title { font-size: 12px; color: var(--accent-purple); font-weight: bold; margin-bottom: 4px; padding-left: 2px; }
+  .stall:last-child { margin-bottom: 0; }
   #hint { font-size: 12px; color: var(--text-muted); flex-shrink: 0; min-height: 1em; }
 
   /* 弹窗通用 */
@@ -91,12 +156,14 @@
     <div class="cover-title">厨房模拟器——文字mud游戏</div>
     <div class="cover-subtitle">持续更新菜单中</div>
     <button id="start-btn">开始游戏</button>
+    <button id="recipe-btn" class="cover-ghost">📖 看菜谱</button>
+    <button id="update-btn" class="cover-ghost">📜 更新日志</button>
   </div>
 
   <div id="screen"></div>
 
   <div class="section"><div class="section-title">地图导航</div><div id="map-bar"></div></div>
-  <div class="section" id="shop-section" style="display: none;"><div class="section-title">早市商品列表</div><div id="shop-bar" class="bar"></div></div>
+  <div class="section" id="shop-section" style="display: none;"><div class="section-title">早市摊位</div><div id="shop-bar"></div></div>
   <div class="section" id="npcs-section" style="display: none;"><div class="section-title">餐厅顾客（先点顾客，再点台面菜出餐）</div><div id="npcs-bar" class="bar"></div></div>
   <div class="section"><div class="section-title">台面物品（点击选中）</div><div id="items-bar" class="bar"></div></div>
   <div class="section"><div class="section-title">背包（点击食材放上台面）</div><div id="inventory-bar" class="bar"></div></div>
@@ -108,6 +175,7 @@
       <button id="btn-open-save" class="cmd-btn" style="color: var(--accent-green); border-color: var(--accent-green);">💾 保存进度</button>
       <button id="btn-open-load" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">📂 读取存档</button>
       <button id="btn-open-menu" class="cmd-btn" style="color: var(--accent-yellow); border-color: var(--accent-yellow);">📋 管理菜单</button>
+      <button id="btn-tutorial" class="cmd-btn" style="color: var(--accent-blue); border-color: var(--accent-blue);">🎓 新手引导</button>
     </div>
   </div>
   <div id="hint"></div>
@@ -132,6 +200,36 @@
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">把研发出的菜加入菜单，客人只会点这些菜。如果你的标价超过客人的心理极限，客人会掀桌走人！</p>
       <div id="menu-list-area" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;"></div>
       <button id="btn-close-menu" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 开局询问 -->
+  <div id="ask-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 380px;">
+      <h3>第一次开张？</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.7;">要不要手把手带你做一份番茄炒蛋？大约 1 分钟，随时可以跳过。</p>
+      <div class="bar" style="gap:8px;">
+        <button id="ask-yes" class="cmd-btn" style="flex:1; padding:8px; color:var(--accent-green); border-color:var(--accent-green);">教教我</button>
+        <button id="ask-no" class="cmd-btn" style="flex:1; padding:8px;">我会玩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 菜谱大全弹窗 -->
+  <div id="recipe-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 580px;">
+      <h3>📖 菜谱大全</h3>
+      <div id="recipe-body" style="max-height: 62vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-recipe" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 更新日志弹窗 -->
+  <div id="update-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 560px;">
+      <h3>📜 更新日志</h3>
+      <div id="update-body" style="max-height: 60vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-update" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
     </div>
   </div>
 
