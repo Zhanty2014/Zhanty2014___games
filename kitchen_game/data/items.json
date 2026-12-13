@@ -1,6 +1,148 @@
 {
   "knife": { "name": "菜刀" },
   "pan": { "name": "铁锅" },
+  "rolling_pin": { "name": "擀面杖" },
+  "seasoning_pack": { "name": "调料大礼包" },
+
+  "salt": {
+    "name": "盐",
+    "states": { "raw": { "desc": "一小罐盐" } }
+  },
+  "soy_sauce": {
+    "name": "生抽",
+    "states": { "raw": { "desc": "一瓶生抽" } }
+  },
+  "vinegar": {
+    "name": "香醋",
+    "states": { "raw": { "desc": "一瓶香醋" } }
+  },
+  "sugar": {
+    "name": "白糖",
+    "states": { "raw": { "desc": "一小袋白糖" } }
+  },
+
+  "flour": {
+    "name": "面粉",
+    "states": {
+      "raw": {
+        "desc": "一袋面粉",
+        "actions": {
+          "和面": { "next": "dough", "requireTools": ["water"], "success": "面粉倒进盆里，一手慢慢加水，一手搅，最后揉成一团光滑的面团。", "fail": "没有水，和不了面。" }
+        }
+      },
+      "dough": {
+        "desc": "醒好的面团",
+        "actions": {
+          "擀": { "next": "wrapper", "requireTools": ["rolling_pin"], "success": "擀面杖来回推了两趟，面团变成一张圆圆的面皮。", "fail": "没有擀面杖，用手拍只能拍成一张饼。" }
+        }
+      },
+      "wrapper": {
+        "desc": "擀好的面皮",
+        "actions": {
+          "切": { "next": "noodles", "requireTools": ["knife"], "success": "你叠起面皮，一刀刀切下去，宽面条整整齐齐码在案板上。", "fail": "没有菜刀切不了面条。" }
+        }
+      },
+      "noodles": {
+        "desc": "生的手擀面",
+        "actions": {
+          "煮": { "next": "noodles_cooked", "requireTools": ["pan"], "delay": 4000, "pending": "面条下锅，水汽腾起，锅里翻着白浪……", "success": "面条浮起来，捞出来过了凉水，筋道。", "fail": "没有铁锅煮不了面条。" }
+        }
+      },
+      "noodles_cooked": { "desc": "煮熟的手擀面" }
+    }
+  },
+
+  "apple": {
+    "name": "苹果",
+    "states": {
+      "raw": {
+        "desc": "带蜡的苹果",
+        "actions": {
+          "洗": { "next": "washed", "success": "你在水龙头下把苹果搓了两遍，表皮上的蜡被洗掉了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗干净的苹果",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "咔嚓咔嚓，苹果被切成了一瓣一瓣。", "fail": "没有菜刀切不了苹果。" }
+        }
+      },
+      "chopped": { "desc": "切好的苹果瓣" }
+    }
+  },
+
+  "pork": {
+    "name": "猪肉",
+    "states": {
+      "raw": {
+        "desc": "带血水的五花肉",
+        "actions": {
+          "洗": { "next": "washed", "success": "水冲掉血水，肉色变得粉白。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的五花肉",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你逆着纹理把肉切成了薄片。", "fail": "没有菜刀切不了肉。" },
+          "煮": { "next": "boiled", "requireTools": ["pan"], "delay": 5000, "pending": "肉块下锅，水面慢慢浮起白沫……", "success": "咕嘟咕嘟，肉煮透了，捞出来凉一凉。", "fail": "没有铁锅煮不了肉。" }
+        }
+      },
+      "chopped": {
+        "desc": "切好的肉片",
+        "actions": {
+          "切": { "next": "chopped1", "requireTools": ["knife"], "success": "你又补了几刀，肉片变成了细肉丝。", "fail": "没有菜刀切不了肉。" },
+          "炒": { "next": "cooked", "requireTools": ["pan"], "delay": 3000, "pending": "肉片下锅，滋啦一声，油星四溅……", "success": "肉片变了色，边缘微微卷起。", "fail": "没有铁锅炒不了肉。" }
+        }
+      },
+      "chopped1": {
+        "desc": "切好的肉丝",
+        "actions": {
+          "炒": { "next": "cooked1", "requireTools": ["pan"], "delay": 3000, "pending": "肉丝下锅，筷子快速划散……", "success": "肉丝根根分明，香味直往外冒。", "fail": "没有铁锅炒不了肉丝。" }
+        }
+      },
+      "cooked": { "desc": "炒熟的肉片" },
+      "cooked1": { "desc": "炒熟的肉丝" },
+      "boiled": { "desc": "白煮五花肉" }
+    }
+  },
+
+  "scallion": {
+    "name": "葱",
+    "states": {
+      "raw": {
+        "desc": "带泥的葱",
+        "actions": {
+          "洗": { "next": "washed", "success": "哗啦哗啦，你把葱上的泥冲干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的葱",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "哒哒哒，你把葱切成了一小堆葱花。", "fail": "没有菜刀切不了葱。" }
+        }
+      },
+      "chopped": { "desc": "切好的葱花" }
+    }
+  },
+
+  "tofu": {
+    "name": "豆腐",
+    "states": {
+      "raw": {
+        "desc": "盒装豆腐",
+        "actions": {
+          "洗": { "next": "washed", "success": "你把豆腐从盒里倒出来，过了一遍凉水。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的豆腐",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你小心翼翼地把豆腐切成了小方块。", "fail": "没有菜刀切不了豆腐。" }
+        }
+      },
+      "chopped": { "desc": "切好的豆腐块" }
+    }
+  },
   
   "tomato": {
     "name": "番茄",
@@ -238,6 +380,438 @@
         }
       }
     }
-  }
+  },
+
+  "carrot_salad_shreds": { "name": "凉拌胡萝卜丝", "states": { "dish": { "desc": "爽口的凉拌胡萝卜丝" } } },
+  "stir_fried_carrot_slices": { "name": "炒胡萝卜片", "states": { "dish": { "desc": "油亮的炒胡萝卜片" } } },
+  "stir_fried_carrot_shreds": { "name": "炒胡萝卜丝", "states": { "dish": { "desc": "脆爽的炒胡萝卜丝" } } },
+  "carrot_diced_rice": { "name": "胡萝卜丁炒饭", "states": { "dish": { "desc": "粒粒分明的胡萝卜丁炒饭" } } },
+  "potato_carrot_stew": { "name": "土豆胡萝卜炖", "states": { "dish": { "desc": "炖得软烂的土豆胡萝卜" } } },
+  "egg_fried_rice": { "name": "蛋炒饭", "states": { "dish": { "desc": "金黄油亮的蛋炒饭" } } },
+  "poached_egg_rice": { "name": "荷包蛋盖饭", "states": { "dish": { "desc": "卧着一枚荷包蛋的米饭" } } },
+  "tomato_egg_soup": { "name": "番茄蛋汤", "states": { "dish": { "desc": "酸香开胃的番茄蛋汤" } } },
+  "egg_drop_soup": { "name": "蛋花汤", "states": { "dish": { "desc": "飘着蛋花的清汤" } } },
+  "strong_tea": { "name": "浓茶", "states": { "dish": { "desc": "苦得提神的一杯浓茶" } } },
+  "tea_fried_egg": { "name": "茶叶炒蛋", "states": { "dish": { "desc": "茶香混着蛋香的怪东西" } } },
+  "potato_shred_pancake": { "name": "土豆丝饼", "states": { "dish": { "desc": "边缘焦脆的土豆丝饼" } } },
+  "scallion_tofu": { "name": "小葱拌豆腐", "states": { "dish": { "desc": "一清二白的小葱拌豆腐" } } },
+  "scallion_rice": { "name": "葱油拌饭", "states": { "dish": { "desc": "葱香扑鼻的葱油拌饭" } } },
+  "home_style_tofu": { "name": "家常豆腐", "states": { "dish": { "desc": "吸饱汤汁的家常豆腐" } } },
+  "scallion_potato_slices": { "name": "葱爆土豆片", "states": { "dish": { "desc": "葱香四溢的土豆片" } } },
+  "scallion_pork_slices": { "name": "猪肉炒葱", "states": { "dish": { "desc": "葱香裹着肉香的猪肉炒葱" } } },
+  "shredded_pork_fried_rice": { "name": "猪肉丝炒饭", "states": { "dish": { "desc": "油润喷香的猪肉丝炒饭" } } },
+  "boiled_pork_slices": { "name": "白切猪肉", "states": { "dish": { "desc": "肥瘦分明的白切猪肉" } } },
+  "tomato_pork_soup": { "name": "番茄猪肉片汤", "states": { "dish": { "desc": "酸甜暖胃的番茄猪肉片汤" } } },
+  "potato_pork_stew": { "name": "土豆炖猪肉", "states": { "dish": { "desc": "炖到酥烂的土豆炖猪肉" } } },
+  "pork_fried_potato_shreds": { "name": "猪肉炒土豆丝", "states": { "dish": { "desc": "根根挂油的猪肉炒土豆丝" } } },
+  "pork_fried_carrot_shreds": { "name": "猪肉炒胡萝卜丝", "states": { "dish": { "desc": "红白相间的猪肉炒胡萝卜丝" } } },
+  "pork_fried_tofu": { "name": "猪肉炒豆腐", "states": { "dish": { "desc": "外焦里嫩的猪肉炒豆腐" } } },
+  "plain_noodles": { "name": "阳春面", "states": { "dish": { "desc": "清汤寡水但很香的阳春面" } } },
+  "tomato_egg_noodles": { "name": "番茄鸡蛋面", "states": { "dish": { "desc": "汤浓面滑的番茄鸡蛋面" } } },
+  "pork_noodles": { "name": "猪肉丝面", "states": { "dish": { "desc": "盖着肉丝的手擀面" } } },
+  "raw_dumplings": { "name": "生饺子", "states": { "dish": { "desc": "刚包好、还没下锅的饺子" } } },
+  "boiled_dumplings": { "name": "水饺", "states": { "dish": { "desc": "皮薄馅大的猪肉水饺" } } },
+  "scallion_pancake": { "name": "葱油饼", "states": { "dish": { "desc": "层层起酥的葱油饼" } } },
+  "tomato_dough_drop_soup": { "name": "番茄面片汤", "states": { "dish": { "desc": "面片滑溜的番茄汤" } } },
+  "apple_slices": { "name": "切好的苹果", "states": { "dish": { "desc": "码在盘里的一瓣瓣苹果" } } }
+,
+  "baicai": {
+    "name": "白菜",
+    "states": {
+      "raw": {
+        "desc": "带泥的白菜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把白菜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的白菜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把白菜叶一片片掰下来，切成巴掌大的块。", "fail": "没有菜刀切不了白菜。" }
+        }
+      },
+      "chopped": { "desc": "切好的白菜" }
+    }
+  },
+  "spinach": {
+    "name": "菠菜",
+    "states": {
+      "raw": {
+        "desc": "带泥的菠菜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把菠菜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的菠菜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把菠菜掐掉根，切成两段。", "fail": "没有菜刀切不了菠菜。" }
+        }
+      },
+      "chopped": { "desc": "切好的菠菜" }
+    }
+  },
+  "lettuce": {
+    "name": "生菜",
+    "states": {
+      "raw": {
+        "desc": "带泥的生菜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把生菜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的生菜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把生菜一片片撕开。", "fail": "没有菜刀切不了生菜。" }
+        }
+      },
+      "chopped": { "desc": "切好的生菜" }
+    }
+  },
+  "celery": {
+    "name": "芹菜",
+    "states": {
+      "raw": {
+        "desc": "带泥的芹菜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把芹菜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的芹菜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把芹菜抽掉老筋，切成斜段。", "fail": "没有菜刀切不了芹菜。" }
+        }
+      },
+      "chopped": { "desc": "切好的芹菜" }
+    }
+  },
+  "water_spinach": {
+    "name": "空心菜",
+    "states": {
+      "raw": {
+        "desc": "带泥的空心菜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把空心菜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的空心菜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把空心菜掐成小段，老梗顺手扔掉。", "fail": "没有菜刀切不了空心菜。" }
+        }
+      },
+      "chopped": { "desc": "切好的空心菜" }
+    }
+  },
+  "choy_sum": {
+    "name": "菜心",
+    "states": {
+      "raw": {
+        "desc": "带泥的菜心",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把菜心洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的菜心",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把菜心对半剖开。", "fail": "没有菜刀切不了菜心。" }
+        }
+      },
+      "chopped": { "desc": "切好的菜心" }
+    }
+  },
+  "radish": {
+    "name": "白萝卜",
+    "states": {
+      "raw": {
+        "desc": "带泥的白萝卜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把白萝卜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的白萝卜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把白萝卜削皮，切成细丝。", "fail": "没有菜刀切不了白萝卜。" }
+        }
+      },
+      "chopped": { "desc": "切好的白萝卜" }
+    }
+  },
+  "lotus_root": {
+    "name": "莲藕",
+    "states": {
+      "raw": {
+        "desc": "带泥的莲藕",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把莲藕洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的莲藕",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把藕切成薄片，泡进清水里。", "fail": "没有菜刀切不了莲藕。" }
+        }
+      },
+      "chopped": { "desc": "切好的莲藕" }
+    }
+  },
+  "sweet_potato": {
+    "name": "红薯",
+    "states": {
+      "raw": {
+        "desc": "带泥的红薯",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把红薯洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的红薯",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把红薯切成厚块。", "fail": "没有菜刀切不了红薯。" }
+        }
+      },
+      "chopped": { "desc": "切好的红薯" }
+    }
+  },
+  "yam": {
+    "name": "山药",
+    "states": {
+      "raw": {
+        "desc": "带泥的山药",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把山药洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的山药",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你给山药削皮切片，手有点痒。", "fail": "没有菜刀切不了山药。" }
+        }
+      },
+      "chopped": { "desc": "切好的山药" }
+    }
+  },
+  "cucumber": {
+    "name": "黄瓜",
+    "states": {
+      "raw": {
+        "desc": "带泥的黄瓜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把黄瓜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的黄瓜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你用刀背把黄瓜拍扁，再切成段。", "fail": "没有菜刀切不了黄瓜。" }
+        }
+      },
+      "chopped": { "desc": "切好的黄瓜" }
+    }
+  },
+  "pumpkin": {
+    "name": "南瓜",
+    "states": {
+      "raw": {
+        "desc": "带泥的南瓜",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把南瓜洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的南瓜",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把南瓜去籽，切成月牙块。", "fail": "没有菜刀切不了南瓜。" }
+        }
+      },
+      "chopped": { "desc": "切好的南瓜" }
+    }
+  },
+  "eggplant": {
+    "name": "茄子",
+    "states": {
+      "raw": {
+        "desc": "带泥的茄子",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把茄子洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的茄子",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把茄子滚刀切块。", "fail": "没有菜刀切不了茄子。" }
+        }
+      },
+      "chopped": { "desc": "切好的茄子" }
+    }
+  },
+  "chili": {
+    "name": "辣椒",
+    "states": {
+      "raw": {
+        "desc": "带泥的辣椒",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把辣椒洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的辣椒",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把辣椒去蒂，切成小段。", "fail": "没有菜刀切不了辣椒。" }
+        }
+      },
+      "chopped": { "desc": "切好的辣椒" }
+    }
+  },
+  "pea": {
+    "name": "豌豆",
+    "states": {
+      "raw": {
+        "desc": "带泥的豌豆",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把豌豆洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的豌豆",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把豌豆从豆荚里剥出来。", "fail": "没有菜刀切不了豌豆。" }
+        }
+      },
+      "chopped": { "desc": "切好的豌豆" }
+    }
+  },
+  "green_bean": {
+    "name": "四季豆",
+    "states": {
+      "raw": {
+        "desc": "带泥的四季豆",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把四季豆洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的四季豆",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你掐掉四季豆两头，掰成段。", "fail": "没有菜刀切不了四季豆。" }
+        }
+      },
+      "chopped": { "desc": "切好的四季豆" }
+    }
+  },
+  "shittake": {
+    "name": "香菇",
+    "states": {
+      "raw": {
+        "desc": "带泥的香菇",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把香菇洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的香菇",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把香菇去根，切成片。", "fail": "没有菜刀切不了香菇。" }
+        }
+      },
+      "chopped": { "desc": "切好的香菇" }
+    }
+  },
+  "wood_ear": {
+    "name": "木耳",
+    "states": {
+      "raw": {
+        "desc": "带泥的木耳",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把木耳洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的木耳",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把泡发的木耳撕成小朵。", "fail": "没有菜刀切不了木耳。" }
+        }
+      },
+      "chopped": { "desc": "切好的木耳" }
+    }
+  },
+  "enoki": {
+    "name": "金针菇",
+    "states": {
+      "raw": {
+        "desc": "带泥的金针菇",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把金针菇洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的金针菇",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把金针菇切掉根部，撕散。", "fail": "没有菜刀切不了金针菇。" }
+        }
+      },
+      "chopped": { "desc": "切好的金针菇" }
+    }
+  },
+  "broccoli": {
+    "name": "西兰花",
+    "states": {
+      "raw": {
+        "desc": "带泥的西兰花",
+        "actions": {
+          "洗": { "next": "washed", "success": "水龙头哗啦啦，你把西兰花洗干净了。" }
+        }
+      },
+      "washed": {
+        "desc": "洗净的西兰花",
+        "actions": {
+          "切": { "next": "chopped", "requireTools": ["knife"], "success": "你把西兰花掰成小朵。", "fail": "没有菜刀切不了西兰花。" }
+        }
+      },
+      "chopped": { "desc": "切好的西兰花" }
+    }
+  },
+
+  "baicai_dish": { "name": "醋溜白菜", "states": { "dish": { "desc": "一盘醋溜白菜" } } },
+  "spinach_dish": { "name": "清炒菠菜", "states": { "dish": { "desc": "一盘清炒菠菜" } } },
+  "lettuce_dish": { "name": "凉拌生菜", "states": { "dish": { "desc": "一盘凉拌生菜" } } },
+  "water_spinach_dish": { "name": "清炒空心菜", "states": { "dish": { "desc": "一盘清炒空心菜" } } },
+  "choy_sum_dish": { "name": "白灼菜心", "states": { "dish": { "desc": "一盘白灼菜心" } } },
+  "radish_dish": { "name": "凉拌萝卜丝", "states": { "dish": { "desc": "一盘凉拌萝卜丝" } } },
+  "lotus_root_dish": { "name": "凉拌藕片", "states": { "dish": { "desc": "一盘凉拌藕片" } } },
+  "sweet_potato_dish": { "name": "蒸红薯", "states": { "dish": { "desc": "一盘蒸红薯" } } },
+  "yam_dish": { "name": "清炒山药", "states": { "dish": { "desc": "一盘清炒山药" } } },
+  "cucumber_dish": { "name": "拍黄瓜", "states": { "dish": { "desc": "一盘拍黄瓜" } } },
+  "pumpkin_dish": { "name": "蒸南瓜", "states": { "dish": { "desc": "一盘蒸南瓜" } } },
+  "eggplant_dish": { "name": "红烧茄子", "states": { "dish": { "desc": "一盘红烧茄子" } } },
+  "chili_dish": { "name": "虎皮青椒", "states": { "dish": { "desc": "一盘虎皮青椒" } } },
+  "pea_dish": { "name": "清炒豌豆", "states": { "dish": { "desc": "一盘清炒豌豆" } } },
+  "green_bean_dish": { "name": "干煸四季豆", "states": { "dish": { "desc": "一盘干煸四季豆" } } },
+  "shittake_dish": { "name": "炒香菇", "states": { "dish": { "desc": "一盘炒香菇" } } },
+  "wood_ear_dish": { "name": "凉拌木耳", "states": { "dish": { "desc": "一盘凉拌木耳" } } },
+  "enoki_dish": { "name": "凉拌金针菇", "states": { "dish": { "desc": "一盘凉拌金针菇" } } },
+  "broccoli_dish": { "name": "蒜蓉西兰花", "states": { "dish": { "desc": "一盘蒜蓉西兰花" } } },
+  "celery_egg": { "name": "芹菜炒鸡蛋", "states": { "dish": { "desc": "脆嫩爽口的芹菜炒鸡蛋" } } },
+  "chili_pork": { "name": "农家小炒肉", "states": { "dish": { "desc": "辣得下饭的农家小炒肉" } } },
+  "cucumber_pork": { "name": "猪肉炒黄瓜", "states": { "dish": { "desc": "清爽解腻的猪肉炒黄瓜" } } },
+  "shittake_pork": { "name": "香菇炒猪肉", "states": { "dish": { "desc": "香菇吸饱肉汁的香菇炒猪肉" } } },
+  "braised_pork": { "name": "红烧肉", "states": { "dish": { "desc": "红亮油润、颤巍巍的红烧肉" } } },
+  "hot_sour_potato_shreds": { "name": "酸辣土豆丝", "states": { "dish": { "desc": "又酸又辣、根根脆爽的土豆丝" } } },
+  "fish_fragrant_eggplant": { "name": "鱼香茄子", "states": { "dish": { "desc": "酱汁裹得满满的鱼香茄子" } } },
+  "mapo_tofu": { "name": "麻婆豆腐", "states": { "dish": { "desc": "麻辣烫嘴的麻婆豆腐" } } },
+  "soy_fried_rice": { "name": "酱油炒饭", "states": { "dish": { "desc": "酱色均匀的酱油炒饭" } } },
+  "sweet_sour_lotus": { "name": "糖醋藕片", "states": { "dish": { "desc": "酸甜脆爽的糖醋藕片" } } },
+  "shittake_choy_sum": { "name": "香菇菜心", "states": { "dish": { "desc": "清清爽爽的香菇菜心" } } },
+  "three_delicacy_tofu": { "name": "三鲜豆腐", "states": { "dish": { "desc": "香菇金针菇豆腐一锅的三鲜豆腐" } } },
+  "wood_ear_egg": { "name": "木耳炒鸡蛋", "states": { "dish": { "desc": "黑白分明的木耳炒鸡蛋" } } },
+  "pumpkin_pancake": { "name": "南瓜饼", "states": { "dish": { "desc": "外皮微脆的南瓜饼" } } },
+  "sweet_potato_porridge": { "name": "红薯粥", "states": { "dish": { "desc": "甜糯顺口的红薯粥" } } },
+  "tomato_potato_stew": { "name": "番茄炖土豆", "states": { "dish": { "desc": "炖到出沙的番茄炖土豆" } } },
+  "meat_bun": { "name": "肉包子", "states": { "dish": { "desc": "刚出笼、冒热气的肉包子" } } },
+  "cabbage_pork_dumplings": { "name": "白菜猪肉饺子", "states": { "dish": { "desc": "皮薄馅大的白菜猪肉饺子" } } }
 
 }
