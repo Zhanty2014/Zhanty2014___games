@@ -19,94 +19,257 @@
   },
   "market": {
     "name": "早市",
-    "desc": "清晨的菜市场热闹非凡。几个摊位一字排开，吆喝声此起彼伏。开发1.0暂时免费。",
+    "desc": "清晨的菜市场热闹非凡。几个摊位一字排开，吆喝声此起彼伏。兜里的钱得算着花。",
     "stalls": [
       {
         "name": "叶菜摊",
         "items": [
-          { "id": "baicai", "price": 0 },
-          { "id": "spinach", "price": 0 },
-          { "id": "lettuce", "price": 0 },
-          { "id": "celery", "price": 0 },
-          { "id": "water_spinach", "price": 0 },
-          { "id": "choy_sum", "price": 0 },
-          { "id": "scallion", "price": 0 }
+          {
+            "id": "baicai",
+            "price": 1
+          },
+          {
+            "id": "spinach",
+            "price": 1
+          },
+          {
+            "id": "lettuce",
+            "price": 1
+          },
+          {
+            "id": "celery",
+            "price": 1
+          },
+          {
+            "id": "water_spinach",
+            "price": 1
+          },
+          {
+            "id": "choy_sum",
+            "price": 1
+          },
+          {
+            "id": "scallion",
+            "price": 1
+          }
         ]
       },
       {
         "name": "根茎摊",
         "items": [
-          { "id": "carrot", "price": 0 },
-          { "id": "potato", "price": 0 },
-          { "id": "radish", "price": 0 },
-          { "id": "lotus_root", "price": 0 },
-          { "id": "sweet_potato", "price": 0 },
-          { "id": "yam", "price": 0 }
+          {
+            "id": "carrot",
+            "price": 1
+          },
+          {
+            "id": "potato",
+            "price": 1
+          },
+          {
+            "id": "radish",
+            "price": 1
+          },
+          {
+            "id": "lotus_root",
+            "price": 2
+          },
+          {
+            "id": "sweet_potato",
+            "price": 1
+          },
+          {
+            "id": "yam",
+            "price": 2
+          }
         ]
       },
       {
         "name": "瓜果摊",
         "items": [
-          { "id": "tomato", "price": 0 },
-          { "id": "cucumber", "price": 0 },
-          { "id": "pumpkin", "price": 0 },
-          { "id": "eggplant", "price": 0 },
-          { "id": "chili", "price": 0 }
+          {
+            "id": "tomato",
+            "price": 1
+          },
+          {
+            "id": "cucumber",
+            "price": 1
+          },
+          {
+            "id": "pumpkin",
+            "price": 2
+          },
+          {
+            "id": "eggplant",
+            "price": 2
+          },
+          {
+            "id": "chili",
+            "price": 1
+          }
         ]
       },
       {
         "name": "豆荚摊",
         "items": [
-          { "id": "pea", "price": 0 },
-          { "id": "green_bean", "price": 0 }
+          {
+            "id": "pea",
+            "price": 2
+          },
+          {
+            "id": "green_bean",
+            "price": 2
+          }
         ]
       },
       {
         "name": "菌菇摊",
         "items": [
-          { "id": "shittake", "price": 0 },
-          { "id": "wood_ear", "price": 0 },
-          { "id": "enoki", "price": 0 }
+          {
+            "id": "shittake",
+            "price": 2
+          },
+          {
+            "id": "wood_ear",
+            "price": 2
+          },
+          {
+            "id": "enoki",
+            "price": 1
+          }
         ]
       },
       {
         "name": "花菜摊",
         "items": [
-          { "id": "broccoli", "price": 0 }
+          {
+            "id": "broccoli",
+            "price": 2
+          }
         ]
       },
       {
         "name": "肉铺",
         "items": [
-          { "id": "pork", "price": 0 }
+          {
+            "id": "pork",
+            "price": 5
+          }
         ]
       },
       {
         "name": "干货摊",
         "items": [
-          { "id": "rice", "price": 0 },
-          { "id": "egg", "price": 0 },
-          { "id": "tea", "price": 0 },
-          { "id": "tofu", "price": 0 },
-          { "id": "flour", "price": 0 }
+          {
+            "id": "rice",
+            "price": 1
+          },
+          {
+            "id": "egg",
+            "price": 1
+          },
+          {
+            "id": "tea",
+            "price": 2
+          },
+          {
+            "id": "tofu",
+            "price": 2
+          },
+          {
+            "id": "flour",
+            "price": 2
+          },
+          {
+            "id": "starch",
+            "price": 1
+          }
         ]
       },
       {
         "name": "杂货摊",
         "items": [
-          { "id": "knife", "price": 0 },
-          { "id": "pan", "price": 0 },
-          { "id": "rolling_pin", "price": 0 },
-          { "id": "seasoning_pack", "price": 0 }
+          {
+            "id": "knife",
+            "price": 8,
+            "quality": 1
+          },
+          {
+            "id": "knife",
+            "price": 25,
+            "quality": 2
+          },
+          {
+            "id": "knife",
+            "price": 60,
+            "quality": 3
+          },
+          {
+            "id": "pan",
+            "price": 8,
+            "quality": 1
+          },
+          {
+            "id": "pan",
+            "price": 25,
+            "quality": 2
+          },
+          {
+            "id": "pan",
+            "price": 60,
+            "quality": 3
+          },
+          {
+            "id": "rolling_pin",
+            "price": 6,
+            "quality": 1
+          },
+          {
+            "id": "rolling_pin",
+            "price": 20,
+            "quality": 2
+          },
+          {
+            "id": "rolling_pin",
+            "price": 50,
+            "quality": 3
+          },
+          {
+            "id": "juicer",
+            "price": 8,
+            "quality": 1
+          },
+          {
+            "id": "juicer",
+            "price": 22,
+            "quality": 2
+          },
+          {
+            "id": "juicer",
+            "price": 50,
+            "quality": 3
+          },
+          {
+            "id": "seasoning_pack",
+            "price": 3
+          }
         ]
       },
       {
         "name": "水果摊",
         "items": [
-          { "id": "apple", "price": 0 }
+          {
+            "id": "apple",
+            "price": 2
+          }
         ]
       }
     ],
+    "onEnter": [],
+    "onTick": []
+  },
+  "repair": {
+    "name": "维修铺",
+    "desc": "巷子深处的铁匠铺，炉火正旺。工具用钝了、磨秃了，都拿来这儿。",
     "onEnter": [],
     "onTick": []
   }

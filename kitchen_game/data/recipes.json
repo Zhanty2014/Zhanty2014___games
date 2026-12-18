@@ -1,17 +1,17 @@
 {
   "tomato_egg": {
     "name": "番茄炒蛋",
-    "ingredients": { 
-      "tomato": "cooked", 
-      "egg": "cooked" 
+    "ingredients": {
+      "tomato": "cooked",
+      "egg": "cooked"
     },
     "result": "tomato_egg",
     "price": 14
   },
   "water_egg": {
     "name": "水煮蛋",
-    "ingredients": {  
-      "egg": "washed" 
+    "ingredients": {
+      "egg": "washed"
     },
     "result": "water_egg",
     "price": 3
@@ -35,28 +35,28 @@
   },
   "cold_tomato_salad": {
     "name": "凉拌番茄",
-    "ingredients": { 
-      "tomato": "chopped" 
+    "ingredients": {
+      "tomato": "chopped"
     },
     "result": "cold_tomato_salad",
     "price": 6
   },
-  "stir_fried_potato_slices":{
-    "name":"炒土豆片",
-    "ingredients":{
-      "potato":"cooked"
+  "stir_fried_potato_slices": {
+    "name": "炒土豆片",
+    "ingredients": {
+      "potato": "cooked"
     },
-    "result":"stir_fried_potato_slices",
-    "price":8
+    "result": "stir_fried_potato_slices",
+    "price": 8
   },
-  "brewed_tea":{
-    "name":"泡好的茶",
-    "ingredients":{
-      "tea":"washed",
-      "water":"boiled"
+  "brewed_tea": {
+    "name": "泡好的茶",
+    "ingredients": {
+      "tea": "washed",
+      "water": "boiled"
     },
-    "result":"brewed_tea",
-    "price":2
+    "result": "brewed_tea",
+    "price": 2
   },
   "cold_water": {
     "name": "凉白开",
@@ -69,12 +69,13 @@
   "mashed_potato": {
     "name": "土豆泥",
     "ingredients": {
-      "potato": "washed"
+      "potato": "boiled",
+      "salt": "raw"
     },
     "result": "mashed_potato",
-    "price": 3
+    "price": 8
   },
-    "rice_dish": {
+  "rice_dish": {
     "name": "白米饭",
     "ingredients": {
       "rice": "boiled"
@@ -88,7 +89,7 @@
       "rice": "cooked"
     },
     "result": "rice_dish2",
-    "price": 3
+    "price": 5
   },
   "mashed_potato_raw": {
     "name": "土豆泥?(土豆带泥)",
@@ -106,14 +107,14 @@
     "result": "air_water",
     "price": 0.01
   },
-  "tomato_egg_rice":{
-    "name":"番茄炒蛋盖饭",
-    "ingredients":{
-      "tomato_egg":"dish",
-      "rice_dish":"dish"
+  "tomato_egg_rice": {
+    "name": "番茄炒蛋盖饭",
+    "ingredients": {
+      "tomato_egg": "dish",
+      "rice_dish": "dish"
     },
-    "result":"tomato_egg_rice",
-    "price":18
+    "result": "tomato_egg_rice",
+    "price": 18
   },
   "stir_fried_shredded_potatoes": {
     "name": "炒土豆丝",
@@ -131,7 +132,6 @@
     "result": "cooked_carrot_1",
     "price": 6
   },
-
   "carrot_salad_shreds": {
     "name": "凉拌胡萝卜丝",
     "ingredients": {
@@ -416,22 +416,23 @@
     },
     "result": "apple_slices",
     "price": 5
-  },
+  },
   "baicai_dish": {
     "name": "醋溜白菜",
     "ingredients": {
-      "baicai": "chopped"
+      "baicai": "cooked",
+      "vinegar": "raw"
     },
     "result": "baicai_dish",
-    "price": 8
+    "price": 12
   },
   "spinach_dish": {
     "name": "清炒菠菜",
     "ingredients": {
-      "spinach": "chopped"
+      "spinach": "cooked"
     },
     "result": "spinach_dish",
-    "price": 7
+    "price": 8
   },
   "lettuce_dish": {
     "name": "凉拌生菜",
@@ -444,15 +445,16 @@
   "water_spinach_dish": {
     "name": "清炒空心菜",
     "ingredients": {
-      "water_spinach": "chopped"
+      "water_spinach": "cooked"
     },
     "result": "water_spinach_dish",
-    "price": 7
+    "price": 8
   },
   "choy_sum_dish": {
     "name": "白灼菜心",
     "ingredients": {
-      "choy_sum": "washed"
+      "choy_sum": "washed",
+      "water": "boiled"
     },
     "result": "choy_sum_dish",
     "price": 9
@@ -476,7 +478,7 @@
   "sweet_potato_dish": {
     "name": "蒸红薯",
     "ingredients": {
-      "sweet_potato": "washed"
+      "sweet_potato": "steamed"
     },
     "result": "sweet_potato_dish",
     "price": 8
@@ -484,10 +486,10 @@
   "yam_dish": {
     "name": "清炒山药",
     "ingredients": {
-      "yam": "chopped"
+      "yam": "cooked"
     },
     "result": "yam_dish",
-    "price": 10
+    "price": 11
   },
   "cucumber_dish": {
     "name": "拍黄瓜",
@@ -500,7 +502,7 @@
   "pumpkin_dish": {
     "name": "蒸南瓜",
     "ingredients": {
-      "pumpkin": "washed"
+      "pumpkin": "steamed"
     },
     "result": "pumpkin_dish",
     "price": 7
@@ -508,42 +510,44 @@
   "eggplant_dish": {
     "name": "红烧茄子",
     "ingredients": {
-      "eggplant": "chopped"
+      "eggplant": "cooked",
+      "soy_sauce": "raw",
+      "sugar": "raw"
     },
     "result": "eggplant_dish",
-    "price": 12
+    "price": 15
   },
   "chili_dish": {
     "name": "虎皮青椒",
     "ingredients": {
-      "chili": "chopped"
+      "chili": "cooked"
     },
     "result": "chili_dish",
-    "price": 7
+    "price": 9
   },
   "pea_dish": {
     "name": "清炒豌豆",
     "ingredients": {
-      "pea": "washed"
+      "pea": "cooked"
     },
     "result": "pea_dish",
-    "price": 8
+    "price": 9
   },
   "green_bean_dish": {
     "name": "干煸四季豆",
     "ingredients": {
-      "green_bean": "chopped"
+      "green_bean": "cooked"
     },
     "result": "green_bean_dish",
-    "price": 10
+    "price": 12
   },
   "shittake_dish": {
     "name": "炒香菇",
     "ingredients": {
-      "shittake": "chopped"
+      "shittake": "cooked"
     },
     "result": "shittake_dish",
-    "price": 9
+    "price": 10
   },
   "wood_ear_dish": {
     "name": "凉拌木耳",
@@ -564,15 +568,16 @@
   "broccoli_dish": {
     "name": "蒜蓉西兰花",
     "ingredients": {
-      "broccoli": "chopped"
+      "broccoli": "cooked"
     },
     "result": "broccoli_dish",
-    "price": 11
+    "price": 12
   },
   "celery_egg": {
     "name": "芹菜炒鸡蛋",
     "ingredients": {
-      "celery": "chopped", "egg": "cooked"
+      "celery": "chopped",
+      "egg": "cooked"
     },
     "result": "celery_egg",
     "price": 12
@@ -580,7 +585,8 @@
   "chili_pork": {
     "name": "农家小炒肉",
     "ingredients": {
-      "chili": "chopped", "pork": "cooked"
+      "chili": "cooked",
+      "pork": "cooked"
     },
     "result": "chili_pork",
     "price": 20
@@ -588,15 +594,17 @@
   "cucumber_pork": {
     "name": "猪肉炒黄瓜",
     "ingredients": {
-      "cucumber": "chopped", "pork": "cooked"
+      "pork": "cooked",
+      "cucumber": "cooked"
     },
     "result": "cucumber_pork",
     "price": 17
   },
   "shittake_pork": {
-    "name": "香菇炒猪肉",
+    "name": "猪肉炒香菇",
     "ingredients": {
-      "shittake": "chopped", "pork": "cooked"
+      "shittake": "chopped",
+      "pork": "cooked"
     },
     "result": "shittake_pork",
     "price": 18
@@ -624,7 +632,7 @@
   "fish_fragrant_eggplant": {
     "name": "鱼香茄子",
     "ingredients": {
-      "eggplant": "chopped",
+      "eggplant": "cooked",
       "soy_sauce": "raw",
       "vinegar": "raw",
       "sugar": "raw"
@@ -656,7 +664,7 @@
   "sweet_sour_lotus": {
     "name": "糖醋藕片",
     "ingredients": {
-      "lotus_root": "chopped",
+      "lotus_root": "cooked",
       "sugar": "raw",
       "vinegar": "raw"
     },
@@ -666,11 +674,11 @@
   "shittake_choy_sum": {
     "name": "香菇菜心",
     "ingredients": {
-      "shittake": "chopped",
-      "choy_sum": "chopped"
+      "shittake": "cooked",
+      "choy_sum": "cooked"
     },
     "result": "shittake_choy_sum",
-    "price": 14
+    "price": 16
   },
   "three_delicacy_tofu": {
     "name": "三鲜豆腐",
@@ -704,15 +712,15 @@
     "name": "红薯粥",
     "ingredients": {
       "sweet_potato": "washed",
-      "rice_dish": "dish"
+      "rice": "boiled"
     },
     "result": "sweet_potato_porridge",
-    "price": 10
+    "price": 11
   },
   "tomato_potato_stew": {
     "name": "番茄炖土豆",
     "ingredients": {
-      "tomato": "chopped",
+      "tomato": "cooked",
       "potato": "boiled"
     },
     "result": "tomato_potato_stew",
@@ -736,6 +744,334 @@
     },
     "result": "cabbage_pork_dumplings",
     "price": 26
+  },
+  "di_san_xian": {
+    "name": "地三鲜",
+    "ingredients": {
+      "potato": "chopped1",
+      "eggplant": "cooked",
+      "chili": "cooked"
+    },
+    "result": "di_san_xian",
+    "price": 21
+  },
+  "twice_cooked_pork": {
+    "name": "回锅肉",
+    "ingredients": {
+      "pork": "cooked",
+      "chili": "cooked",
+      "soy_sauce": "raw"
+    },
+    "result": "twice_cooked_pork",
+    "price": 24
+  },
+  "pork_celery": {
+    "name": "猪肉炒芹菜",
+    "ingredients": {
+      "pork": "cooked",
+      "celery": "cooked"
+    },
+    "result": "pork_celery",
+    "price": 19
+  },
+  "pork_broccoli": {
+    "name": "猪肉炒西兰花",
+    "ingredients": {
+      "pork": "cooked",
+      "broccoli": "cooked"
+    },
+    "result": "pork_broccoli",
+    "price": 20
+  },
+  "cabbage_tofu_soup": {
+    "name": "白菜豆腐汤",
+    "ingredients": {
+      "baicai": "chopped",
+      "tofu": "chopped",
+      "water": "boiled"
+    },
+    "result": "cabbage_tofu_soup",
+    "price": 13
+  },
+  "tomato_tofu_soup": {
+    "name": "番茄豆腐汤",
+    "ingredients": {
+      "tomato": "chopped",
+      "tofu": "chopped",
+      "water": "boiled"
+    },
+    "result": "tomato_tofu_soup",
+    "price": 13
+  },
+  "spinach_egg_soup": {
+    "name": "菠菜蛋花汤",
+    "ingredients": {
+      "spinach": "chopped",
+      "egg": "washed",
+      "water": "boiled"
+    },
+    "result": "spinach_egg_soup",
+    "price": 10
+  },
+  "hot_sour_cabbage": {
+    "name": "酸辣白菜",
+    "ingredients": {
+      "baicai": "cooked",
+      "chili": "cooked",
+      "vinegar": "raw"
+    },
+    "result": "hot_sour_cabbage",
+    "price": 15
+  },
+  "scallion_noodles": {
+    "name": "葱油面",
+    "ingredients": {
+      "flour": "noodles_cooked",
+      "scallion": "chopped"
+    },
+    "result": "scallion_noodles",
+    "price": 12
+  },
+  "bean_noodles": {
+    "name": "豆角焖面",
+    "ingredients": {
+      "green_bean": "chopped",
+      "flour": "noodles_cooked"
+    },
+    "result": "bean_noodles",
+    "price": 18
+  },
+  "egg_custard": {
+    "name": "鸡蛋羹",
+    "ingredients": {
+      "egg": "chopped",
+      "water": "boiled"
+    },
+    "result": "egg_custard",
+    "price": 8
+  },
+  "wood_ear_cabbage": {
+    "name": "木耳炒白菜",
+    "ingredients": {
+      "wood_ear": "cooked",
+      "baicai": "cooked"
+    },
+    "result": "wood_ear_cabbage",
+    "price": 13
+  },
+  "shiitake_tofu": {
+    "name": "香菇豆腐",
+    "ingredients": {
+      "shittake": "cooked",
+      "tofu": "chopped"
+    },
+    "result": "shiitake_tofu",
+    "price": 15
+  },
+  "yam_wood_ear": {
+    "name": "山药炒木耳",
+    "ingredients": {
+      "yam": "cooked",
+      "wood_ear": "cooked"
+    },
+    "result": "yam_wood_ear",
+    "price": 14
+  },
+  "pumpkin_porridge": {
+    "name": "南瓜粥",
+    "ingredients": {
+      "pumpkin": "washed",
+      "rice": "boiled"
+    },
+    "result": "pumpkin_porridge",
+    "price": 10
+  },
+  "sugar_tomato": {
+    "name": "糖拌番茄",
+    "ingredients": {
+      "tomato": "chopped",
+      "sugar": "raw"
+    },
+    "result": "sugar_tomato",
+    "price": 7
+  },
+  "apple_juice": {
+    "name": "苹果汁",
+    "ingredients": {
+      "apple": "pressed"
+    },
+    "result": "apple_juice",
+    "price": 8
+  },
+  "apple_pie": {
+    "name": "苹果派",
+    "ingredients": {
+      "apple": "chopped",
+      "flour": "wrapper",
+      "sugar": "raw"
+    },
+    "result": "apple_pie",
+    "price": 16
+  },
+  "mu_shu_pork": {
+    "name": "木须肉",
+    "ingredients": {
+      "pork": "cooked",
+      "egg": "cooked",
+      "wood_ear": "cooked",
+      "cucumber": "cooked"
+    },
+    "result": "mu_shu_pork",
+    "price": 22
+  },
+  "sweet_sour_pork": {
+    "name": "糖醋里脊",
+    "ingredients": {
+      "pork": "fried",
+      "sugar": "raw",
+      "vinegar": "raw"
+    },
+    "result": "sweet_sour_pork",
+    "price": 26
+  },
+  "guo_bao_pork": {
+    "name": "锅包肉",
+    "ingredients": {
+      "pork": "fried",
+      "sugar": "raw",
+      "vinegar": "raw",
+      "scallion": "chopped"
+    },
+    "result": "guo_bao_pork",
+    "price": 30
+  },
+  "fried_pork_strips": {
+    "name": "干炸里脊",
+    "ingredients": {
+      "pork": "fried"
+    },
+    "result": "fried_pork_strips",
+    "price": 18
+  },
+  "jing_jiang_pork": {
+    "name": "京酱肉丝",
+    "ingredients": {
+      "pork": "cooked1",
+      "scallion": "chopped",
+      "soy_sauce": "raw"
+    },
+    "result": "jing_jiang_pork",
+    "price": 24
+  },
+  "chili_pork_shreds": {
+    "name": "尖椒肉丝",
+    "ingredients": {
+      "chili": "cooked",
+      "pork": "cooked1"
+    },
+    "result": "chili_pork_shreds",
+    "price": 21
+  },
+  "minced_pork_eggplant": {
+    "name": "肉末茄子",
+    "ingredients": {
+      "pork": "cooked1",
+      "eggplant": "cooked"
+    },
+    "result": "minced_pork_eggplant",
+    "price": 22
+  },
+  "baicai_pork": {
+    "name": "白菜炒肉",
+    "ingredients": {
+      "baicai": "cooked",
+      "pork": "cooked"
+    },
+    "result": "baicai_pork",
+    "price": 19
+  },
+  "candied_sweet_potato": {
+    "name": "拔丝红薯",
+    "ingredients": {
+      "sweet_potato": "steamed",
+      "sugar": "raw"
+    },
+    "result": "candied_sweet_potato",
+    "price": 18
+  },
+  "vinegar_potato_shreds": {
+    "name": "醋溜土豆丝",
+    "ingredients": {
+      "potato": "cooked1",
+      "vinegar": "raw"
+    },
+    "result": "vinegar_potato_shreds",
+    "price": 14
+  },
+  "plain_lotus_slices": {
+    "name": "清炒藕片",
+    "ingredients": {
+      "lotus_root": "cooked"
+    },
+    "result": "plain_lotus_slices",
+    "price": 12
+  },
+  "sweet_sour_radish": {
+    "name": "糖醋萝卜条",
+    "ingredients": {
+      "radish": "chopped",
+      "sugar": "raw",
+      "vinegar": "raw"
+    },
+    "result": "sweet_sour_radish",
+    "price": 10
+  },
+  "cucumber_egg_soup": {
+    "name": "黄瓜蛋花汤",
+    "ingredients": {
+      "cucumber": "chopped",
+      "egg": "washed",
+      "water": "boiled"
+    },
+    "result": "cucumber_egg_soup",
+    "price": 11
+  },
+  "shittake_steamed_egg": {
+    "name": "香菇蒸蛋",
+    "ingredients": {
+      "shittake": "cooked",
+      "egg": "chopped",
+      "water": "boiled"
+    },
+    "result": "shittake_steamed_egg",
+    "price": 12
+  },
+  "potato_bean_stew": {
+    "name": "土豆炖豆角",
+    "ingredients": {
+      "potato": "boiled",
+      "green_bean": "chopped"
+    },
+    "result": "potato_bean_stew",
+    "price": 14
+  },
+  "tomato_potato_soup": {
+    "name": "番茄土豆汤",
+    "ingredients": {
+      "tomato": "chopped",
+      "potato": "boiled",
+      "water": "boiled"
+    },
+    "result": "tomato_potato_soup",
+    "price": 13
+  },
+  "radish_soup": {
+    "name": "萝卜汤",
+    "ingredients": {
+      "radish": "chopped",
+      "water": "boiled"
+    },
+    "result": "radish_soup",
+    "price": 8
   }
-
 }

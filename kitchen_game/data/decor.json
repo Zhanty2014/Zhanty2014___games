@@ -1,0 +1,115 @@
+{
+  "wall": {
+    "name": "墙面",
+    "icon": "🧱",
+    "desc": "墙面决定别人怎么看你这家店：口碑涨得更快，客人也更愿意接受贵价。",
+    "levels": [
+      {
+        "level": 1,
+        "name": "白灰墙",
+        "price": 0,
+        "desc": "当初刷的白墙，边角已经发黄。",
+        "repBonus": 0,
+        "tolBonus": 0
+      },
+      {
+        "level": 2,
+        "name": "浅蓝乳胶漆",
+        "price": 30,
+        "desc": "整面刷成干净的浅蓝，进门就觉得凉快。",
+        "repBonus": 1,
+        "tolBonus": 1
+      },
+      {
+        "level": 3,
+        "name": "木饰面板",
+        "price": 80,
+        "desc": "暖色木饰面配一圈踢脚线，像那么回事了。",
+        "repBonus": 2,
+        "tolBonus": 2
+      },
+      {
+        "level": 4,
+        "name": "招牌灯箱墙",
+        "price": 180,
+        "desc": "整面墙挂着灯箱和手写菜单牌，路过的人都会抬头看一眼。",
+        "repBonus": 3,
+        "tolBonus": 3
+      }
+    ]
+  },
+  "chair": {
+    "name": "椅子",
+    "icon": "🪑",
+    "desc": "椅子决定客人愿意等多久、以及坐得舒服时舍不舍得多给钱。",
+    "levels": [
+      {
+        "level": 1,
+        "name": "塑料凳",
+        "price": 0,
+        "desc": "大排档同款塑料凳，坐久了腰疼。",
+        "patienceBonus": 0,
+        "tipMul": 1.0
+      },
+      {
+        "level": 2,
+        "name": "木靠背椅",
+        "price": 20,
+        "desc": "有靠背的实木椅，至少能让人坐稳。",
+        "patienceBonus": 10,
+        "tipMul": 1.1
+      },
+      {
+        "level": 3,
+        "name": "软包卡座",
+        "price": 60,
+        "desc": "靠墙的软包卡座，坐下去就不想起来了。",
+        "patienceBonus": 20,
+        "tipMul": 1.25
+      },
+      {
+        "level": 4,
+        "name": "布艺沙发椅",
+        "price": 140,
+        "desc": "一整套布艺沙发椅，客人吃完饭还想赖着聊天。",
+        "patienceBonus": 35,
+        "tipMul": 1.45
+      }
+    ]
+  },
+  "table": {
+    "name": "桌子",
+    "icon": "🍽️",
+    "desc": "桌子决定同一时间能接待几位客人：一桌只招呼一桌客人，桌不够就只能在门口干等。",
+    "levels": [
+      {
+        "level": 1,
+        "name": "一张折叠桌",
+        "price": 0,
+        "desc": "靠窗的一张折叠桌，同时只能招呼一桌客人。",
+        "seats": 1
+      },
+      {
+        "level": 2,
+        "name": "两张实木桌",
+        "price": 40,
+        "desc": "又添了一张实木桌，两桌客人能同时吃上。",
+        "seats": 2
+      },
+      {
+        "level": 3,
+        "name": "三张桌的小堂",
+        "price": 100,
+        "desc": "三张桌子铺开，中午能连着翻台。",
+        "seats": 3
+      },
+      {
+        "level": 4,
+        "name": "四张桌的宴会厅",
+        "price": 240,
+        "desc": "四张桌子配统一桌布，小型宴席也接得下。",
+        "seats": 4
+      }
+    ]
+  }
+}

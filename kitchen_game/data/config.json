@@ -1,7 +1,7 @@
 {
   "start": {
     "room": "kitchen",
-    "money": 0,
+    "money": 30,
     "rating": 5,
     "inv": [],
     "items": {},

@@ -8,36 +8,44 @@
   "customer_2": {
     "name": "挑剔李阿姨",
     "patience": 40,
+    "tipMul": 0.6,
     "onSpawn": [ { "op": "say", "text": "{self.name}走进来，拿着放大镜看了看菜单：「给我做份{self.orderName}，做不好我可不付钱啊。」" } ],
     "onTimeout": [ { "op": "say", "text": "{self.name}摇了摇头：「这效率，还不如我自己回家做。」转身离开了。" } ]
   },
   "customer_3": {
     "name": "干饭小学生",
     "patience": 40,
+    "tipMul": 0.4,
     "onSpawn": [ { "op": "say", "text": "{self.name}背着书包冲进来：「老板老板！我要一份{self.orderName}！我快饿扁啦！」" } ],
     "onTimeout": [ { "op": "say", "text": "{self.name}快哭了：「呜呜呜，上学要迟到了，我不吃了！」" } ]
   },
   "customer_4": {
     "name": "猛男健身教练",
     "patience": 60,
+    "tipMul": 1.2,
     "onSpawn": [ { "op": "say", "text": "{self.name}秀了秀肌肉：「给我来份{self.orderName}，我要补充优质碳水！」" } ],
     "onTimeout": [ { "op": "say", "text": "{self.name}叹了口气：「算了，我回去喝蛋白粉了。」" } ]
   },
   "customer_5": {
     "name": "神秘黑衣男（嘉豪）",
     "patience": 45,
+    "tipMul": 1.6,
     "onSpawn": [ { "op": "say", "text": "{self.name}压低帽檐，用极低的声音说：「{self.orderName}，别多问。」" } ],
-    "onTimeout": [ { "op": "say", "text": "你只是转了个身，{self.name}就凭空消失了……" } ]
+    "onTimeout": [ { "op": "say", "text": "你只是转了个身，{self.name}就凭空消失了……" } ],
+    "tipSay": "别问钱从哪来。"
   },
   "customer_6": {
     "name": "本地美食家",
     "patience": 45,
+    "tipMul": 1.3,
     "onSpawn": [ { "op": "say", "text": "{self.name}端着架子坐下：「让我品鉴一下你们的{self.orderName}，希望能给我惊喜。」" } ],
-    "onTimeout": [ { "op": "say", "text": "{self.name}冷笑一声：「连美食家的耐心都等不了，这店不行。」" } ]
+    "onTimeout": [ { "op": "say", "text": "{self.name}冷笑一声：「连美食家的耐心都等不了，这店不行。」" } ],
+    "tipSay": "值得写进我的专栏。"
   },
   "customer_7": {
     "name": "黄袍外卖小哥",
     "patience": 55,
+    "tipMul": 0.5,
     "onSpawn": [ { "op": "say", "text": "{self.name}满头大汗：「老板！18号订单的{self.orderName}好了没？我要超时了！」" } ],
     "onTimeout": [ { "op": "say", "text": "{self.name}绝望地看了一眼手机：「完了完了，超时扣两百，我白干了……」" } ]
   },
@@ -45,12 +53,310 @@
     "name": "傲娇萌妹子",
     "patience": 45,
     "onSpawn": [ { "op": "say", "text": "{self.name}嘟着嘴：「哼，人家才不是特意来吃你家的{self.orderName}呢，只是刚好路过！」" } ],
-    "onTimeout": [ { "op": "say", "text": "{self.name}气鼓鼓地站起来：「笨蛋！我再也不理你了！」跑掉了。" } ]
+    "onTimeout": [ { "op": "say", "text": "{self.name}气鼓鼓地站起来：「笨蛋！我再也不理你了！」跑掉了。" } ],
+    "tipSay": "就、就当是赏你的。"
   },
   "customer_9": {
     "name": "修仙程序员",
     "patience": 50,
     "onSpawn": [ { "op": "say", "text": "{self.name}顶着黑眼圈：「老板，来份{self.orderName}……只要碳水，不要 bug……」" } ],
     "onTimeout": [ { "op": "say", "text": "{self.name}趴在桌子上睡着了，被同伴抬走了。" } ]
+  },
+  "customer_10": {
+    "name": "退休张老师",
+    "patience": 70,
+    "tipMul": 1.2,
+    "onSpawn": [ { "op": "say", "text": "{self.name}戴上老花镜坐下：「来份{self.orderName}吧，我教了四十年书，就图个踏实。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}把报纸叠好：「算了，回家煮碗面条。」" } ],
+    "tipSay": "孩子有出息，多给你一点。"
+  },
+  "customer_11": {
+    "name": "杀马特小明",
+    "patience": 35,
+    "onSpawn": [ { "op": "say", "text": "{self.name}甩了甩刘海：「老板！{self.orderName}！要快！我发型不能塌！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}摸了摸塌掉的头发：「不等了不等了，我得去补个发胶！」" } ]
+  },
+  "customer_12": {
+    "name": "广场舞领队孙大妈",
+    "patience": 50,
+    "tipMul": 0.8,
+    "onSpawn": [ { "op": "say", "text": "{self.name}拎着音箱进门：「{self.orderName}，账我先记着，跳完舞回来给钱。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}把音箱一关：「走了走了，隔壁那家出餐比你快！」" } ]
+  },
+  "customer_13": {
+    "name": "精打细算会计周姐",
+    "patience": 45,
+    "tipMul": 0.3,
+    "onSpawn": [ { "op": "say", "text": "{self.name}掏出计算器按了两下：「{self.orderName}，成本我算过了，你可别乱标价。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}合上账本：「时间成本太高，不划算。」" } ],
+    "tipSay": "按比例算，给你三毛五。"
+  },
+  "customer_14": {
+    "name": "刚中彩票的老刘",
+    "patience": 80,
+    "tipMul": 2.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}笑得合不拢嘴：「今天中了个小奖！{self.orderName}，随便做，我不看价！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}摆摆手：「奖金还等着我去领呢，改天再来。」" } ],
+    "tipSay": "拿着拿着！我这人运气好！"
+  },
+  "customer_15": {
+    "name": "韩国留学生金美英",
+    "patience": 55,
+    "tipMul": 1.1,
+    "onSpawn": [ { "op": "say", "text": "{self.name}举着手机翻译：「你好！我要{self.orderName}，谢谢！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}鞠了一躬：「下次再来，谢谢您。」" } ]
+  },
+  "customer_16": {
+    "name": "探店博主吃不胖",
+    "patience": 40,
+    "tipMul": 1.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}举着手机：「家人们！今天来测评这家店的{self.orderName}，双击屏幕！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}对着镜头：「家人们这家上菜太慢，我们换一家！」" } ],
+    "tipSay": "这期能爆，给你的分成。"
+  },
+  "customer_17": {
+    "name": "深夜出租车司机老赵",
+    "patience": 35,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把车钥匙往桌上一放：「{self.orderName}，快点，我车还停在路边。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}抓起钥匙：「算了，买个包子对付一下。」" } ]
+  },
+  "customer_18": {
+    "name": "拆迁户陈叔",
+    "patience": 70,
+    "tipMul": 2.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}翘着腿：「{self.orderName}，不差钱，做得好我给你加钱。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}起身：「我这车位一小时十块，不陪你等了。」" } ],
+    "tipSay": "拿着，我这人就是爽快。"
+  },
+  "customer_19": {
+    "name": "举铁的体育生小刘",
+    "patience": 45,
+    "tipMul": 1.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把水壶往桌上一放：「{self.orderName}！要实诚的分量！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}摸了摸肚子：「我先去便利店买个鸡蛋垫垫。」" } ]
+  },
+  "customer_20": {
+    "name": "写生的美术生",
+    "patience": 60,
+    "tipMul": 0.6,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把画板靠在墙边：「{self.orderName}，摆盘好看一点，我要画下来。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}收起画板：「光影变了，我先去追太阳。」" } ]
+  },
+  "customer_21": {
+    "name": "相亲失败第七次的阿凯",
+    "patience": 50,
+    "onSpawn": [ { "op": "say", "text": "{self.name}垂头丧气地坐下：「给我来份{self.orderName}，我今天是来消愁的。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}苦笑：「连你也让我等，我这命……」" } ]
+  },
+  "customer_22": {
+    "name": "刚下夜班的护士小阮",
+    "patience": 40,
+    "tipMul": 1.1,
+    "onSpawn": [ { "op": "say", "text": "{self.name}打了个哈欠：「{self.orderName}，谢谢，我可能三分钟后就睡过去。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}在桌上睡着了，被同事接走了。" } ],
+    "tipSay": "夜班费，分你一点。"
+  },
+  "customer_23": {
+    "name": "退休厨师长马师傅",
+    "patience": 65,
+    "tipMul": 0.8,
+    "onSpawn": [ { "op": "say", "text": "{self.name}背着手看了看后厨：「{self.orderName}，我倒要看看你的火候。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}摇头：「等这么久，锅都凉了。」" } ],
+    "tipSay": "火候还行，赏你的。"
+  },
+  "customer_24": {
+    "name": "急诊科老陈",
+    "patience": 30,
+    "tipMul": 1.2,
+    "onSpawn": [ { "op": "say", "text": "{self.name}看了一眼手表：「{self.orderName}，我只有二十五分钟。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}把手机塞回兜里：「出诊了，回头说。」" } ]
+  },
+  "customer_25": {
+    "name": "尝鲜的工程师小徐",
+    "patience": 55,
+    "tipMul": 1.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}掏出笔记本：「{self.orderName}，我要记录一下这次的用餐数据。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}合上本子：「样本失效，改天再来采集。」" } ]
+  },
+  "customer_26": {
+    "name": "吃素的姑娘阿蕾",
+    "patience": 45,
+    "tipMul": 1.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}小声问：「{self.orderName}……里面有肉吗？没有就好。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}笑了笑：「没关系，我去吃点水果。」" } ]
+  },
+  "customer_27": {
+    "name": "带娃的宝妈",
+    "patience": 35,
+    "tipMul": 0.9,
+    "onSpawn": [ { "op": "say", "text": "{self.name}一边哄孩子一边说：「{self.orderName}，快点，娃要哭了。」" } ],
+    "onTimeout": [ { "op": "say", "text": "孩子哭了，{self.name}抱起娃就走：「下次吧。」" } ]
+  },
+  "customer_28": {
+    "name": "网课老师小周",
+    "patience": 50,
+    "tipMul": 1.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}扶了扶耳机：「{self.orderName}，我课上还有十分钟休息。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}重新打开摄像头：「同学们，老师今天没吃上饭。」" } ]
+  },
+  "customer_29": {
+    "name": "送快递的小哥",
+    "patience": 30,
+    "tipMul": 0.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}抱着一摞快递：「{self.orderName}！我车没锁！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}跑了出去：「有一单要超时了！」" } ]
+  },
+  "customer_30": {
+    "name": "来蹭空调的赵大爷",
+    "patience": 90,
+    "tipMul": 0.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}慢悠悠坐下：「{self.orderName}……不急，外面太热了。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}终于起身：「空调不错，饭就算了。」" } ]
+  },
+  "customer_31": {
+    "name": "摄影师大鹏",
+    "patience": 45,
+    "tipMul": 1.3,
+    "onSpawn": [ { "op": "say", "text": "{self.name}架起三脚架：「{self.orderName}，我要拍一组光线通透的。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}收了机器：「光没了，明天再来。」" } ],
+    "tipSay": "这张能上首页，谢了。"
+  },
+  "customer_32": {
+    "name": "卖唱的青年",
+    "patience": 60,
+    "tipMul": 0.4,
+    "onSpawn": [ { "op": "say", "text": "{self.name}抱着吉他：「{self.orderName}，我用一首歌抵一半钱行吗？」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}弹完一首歌，笑呵呵地走了。" } ]
+  },
+  "customer_33": {
+    "name": "台球厅老板强哥",
+    "patience": 55,
+    "tipMul": 1.4,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把烟掐了：「{self.orderName}，做快点，晚上有局。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}看了眼手机：「三缺一了，先走。」" } ],
+    "tipSay": "下次来我店里玩，不收台费。"
+  },
+  "customer_34": {
+    "name": "高中化学老师",
+    "patience": 60,
+    "tipMul": 1.0,
+    "onSpawn": [ { "op": "say", "text": "{self.name}推了推眼镜：「{self.orderName}，注意火候，别发生副反应。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}收起教案：「反应时间过长，产物已变质。」" } ]
+  },
+  "customer_35": {
+    "name": "追剧宅女小桃",
+    "patience": 75,
+    "tipMul": 0.7,
+    "onSpawn": [ { "op": "say", "text": "{self.name}抱着平板：「{self.orderName}，我要一边看剧一边吃。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}戴上耳机：「这集更新了，我先看剧。」" } ]
+  },
+  "customer_36": {
+    "name": "刚跑完马拉松的阿峰",
+    "patience": 30,
+    "tipMul": 1.1,
+    "onSpawn": [ { "op": "say", "text": "{self.name}腿还在抖：「{self.orderName}……快……我快没力气了……」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}瘫在椅子上，被朋友搀走了。" } ]
+  },
+  "customer_37": {
+    "name": "返乡的老吴",
+    "patience": 65,
+    "tipMul": 1.2,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把蛇皮袋放在门口：「{self.orderName}，尝尝家乡的口味。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}扛起袋子：「赶车，下次一定。」" } ],
+    "tipSay": "自家种的橘子，你拿去。"
+  },
+  "customer_38": {
+    "name": "咖啡店老板娘林姐",
+    "patience": 50,
+    "tipMul": 1.1,
+    "onSpawn": [ { "op": "say", "text": "{self.name}笑着说：「{self.orderName}，我看看你家的手艺。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}起身：「我店里也该开门了。」" } ]
+  },
+  "customer_39": {
+    "name": "玩梗的初中生",
+    "patience": 35,
+    "tipMul": 0.4,
+    "onSpawn": [ { "op": "say", "text": "{self.name}大声说：「老板！{self.orderName}！666！这波必须好评！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}耸耸肩：「这店不行，我溜了。」" } ]
+  },
+  "customer_40": {
+    "name": "算命先生",
+    "patience": 70,
+    "tipMul": 0.6,
+    "onSpawn": [ { "op": "say", "text": "{self.name}捻着胡子：「{self.orderName}，我算过，今天宜吃这个。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}摇头：「今日不宜用餐，改日吧。」" } ]
+  },
+  "customer_41": {
+    "name": "相亲对象（第六位）",
+    "patience": 45,
+    "tipMul": 0.8,
+    "onSpawn": [ { "op": "say", "text": "{self.name}坐下后一句话没说，只点了份{self.orderName}。" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}提包离开，只留下一句「不合适」。" } ]
+  },
+  "customer_42": {
+    "name": "房产中介小唐",
+    "patience": 40,
+    "tipMul": 1.2,
+    "onSpawn": [ { "op": "say", "text": "{self.name}递上名片：「{self.orderName}，顺便问一句，这店面出租吗？」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}收起名片：「那我去看下一套。」" } ]
+  },
+  "customer_43": {
+    "name": "考研二战生",
+    "patience": 80,
+    "tipMul": 0.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}抱着一摞书：「{self.orderName}，吃完还要背三百个单词。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}合上书：「时间就是分数，走了。」" } ]
+  },
+  "customer_44": {
+    "name": "下棋的老大爷",
+    "patience": 95,
+    "tipMul": 0.8,
+    "onSpawn": [ { "op": "say", "text": "{self.name}捏着棋子：「{self.orderName}，棋下完再吃，不急。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}把棋盘收了：「这局算你赢。」" } ]
+  },
+  "customer_45": {
+    "name": "幼儿园老师小夏",
+    "patience": 55,
+    "tipMul": 1.2,
+    "onSpawn": [ { "op": "say", "text": "{self.name}轻声说：「{self.orderName}，谢谢，我下午还要带小朋友。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}看了眼表：「孩子们要放学了。」" } ],
+    "tipSay": "孩子们画的画，送你一张。"
+  },
+  "customer_46": {
+    "name": "摆摊卖袜子的阿姨",
+    "patience": 45,
+    "tipMul": 0.9,
+    "onSpawn": [ { "op": "say", "text": "{self.name}拎着两大袋袜子：「{self.orderName}，吃完还要去夜市。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}扛起袋子：「夜市要开了，不等了。」" } ]
+  },
+  "customer_47": {
+    "name": "极限运动爱好者大飞",
+    "patience": 30,
+    "tipMul": 1.4,
+    "onSpawn": [ { "op": "say", "text": "{self.name}把头盔放桌上：「{self.orderName}，我十分钟后要去跳伞。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}戴上头盔：「风正好，我走了。」" } ]
+  },
+  "customer_48": {
+    "name": "戏曲演员",
+    "patience": 60,
+    "tipMul": 1.1,
+    "onSpawn": [ { "op": "say", "text": "{self.name}还没卸妆：「{self.orderName}，嗓子今天有点哑。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}起身：「下次开嗓再来。」" } ]
+  },
+  "customer_49": {
+    "name": "带货主播",
+    "patience": 35,
+    "tipMul": 1.5,
+    "onSpawn": [ { "op": "say", "text": "{self.name}对着镜头：「宝宝们！老板正在给我做{self.orderName}！」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}关掉直播：「宝宝们，这家上菜太慢，取关！」" } ],
+    "tipSay": "这条口播算你的广告费。"
+  },
+  "customer_50": {
+    "name": "隔壁的老邻居",
+    "patience": 50,
+    "tipMul": 1.8,
+    "onSpawn": [ { "op": "say", "text": "{self.name}推门就坐：「{self.orderName}，老样子，别放太多盐。」" } ],
+    "onTimeout": [ { "op": "say", "text": "{self.name}叹气：「今天怎么这么慢，我先回去喂猫。」" } ],
+    "tipSay": "老邻居了，多给点。"
   }
 }
