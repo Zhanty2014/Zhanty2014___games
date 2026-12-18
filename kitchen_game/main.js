@@ -1,5 +1,5 @@
 (async function () {
-  const FILES = ["config", "rooms", "items", "recipes", "npcs", "commands"];
+  const FILES = ["config", "rooms", "items", "recipes", "npcs", "commands", "decor"];
   const DATA = {};
   const screen = document.getElementById("screen");
 
@@ -13,9 +13,46 @@
 
   VM.boot(DATA, screen);
 
-  const itemsBar = document.getElementById("items-bar"), invBar = document.getElementById("inventory-bar"), commandsBar = document.getElementById("commands-bar"), sceneActionsBar = document.getElementById("scene-actions-bar"), hintEl = document.getElementById("hint"), mapBar = document.getElementById("map-bar"), shopSection = document.getElementById("shop-section"), shopBar = document.getElementById("shop-bar"), npcsSection = document.getElementById("npcs-section"), npcsBar = document.getElementById("npcs-bar");
+  const itemsBar = document.getElementById("items-bar"), invBar = document.getElementById("inventory-bar"), commandsBar = document.getElementById("commands-bar"), sceneActionsBar = document.getElementById("scene-actions-bar"), hintEl = document.getElementById("hint"), mapBar = document.getElementById("map-bar"), shopSection = document.getElementById("shop-section"), shopBar = document.getElementById("shop-bar"), npcsSection = document.getElementById("npcs-section"), npcsBar = document.getElementById("npcs-bar"), repairSection = document.getElementById("repair-section"), repairBar = document.getElementById("repair-bar"), decorSection = document.getElementById("decor-section"), decorBar = document.getElementById("decor-bar"), decorTitle = document.getElementById("decor-title");
+
+  // 检查一组工具够不够用：没有这件 → 缺；是工具但耐久见底 → 也要提示
+  function missingToolNames(reqTools) {
+    const state = VM.getState(), data = VM.getData(), miss = [];
+    for (const t of reqTools) {
+      const name = (data.items[t] || {}).name || t;
+      if (!state.inv.some(i => i.id === t)) miss.push(name);
+      else if (VM.isTool(t) && !state.inv.some(i => i.id === t && i.dur > 0)) miss.push(`${name}（耐久见底，需维修）`);
+    }
+    return miss;
+  }
 
   let selectedItemId = null, selectedNpcId = null;
+
+  // 内嵌筛选：背包 / 摊位共用
+  const invFilter = document.getElementById("inv-filter"), shopFilter = document.getElementById("shop-filter");
+  function kwOf(el) { return el ? String(el.value || "").trim().toLowerCase() : ""; }
+  function hitText(kw, ...vals) {
+    if (!kw) return true;
+    return vals.some(v => v != null && String(v).toLowerCase().includes(kw));
+  }
+  function markFilter(el, kw) { if (el) el.classList.toggle("has-text", !!kw); }
+
+  // 顶部余额，一直看得见
+  const moneyNum = document.getElementById("money-num");
+  function renderMoney() {
+    if (!moneyNum) return;
+    const m = Number(VM.getState().money) || 0;
+    moneyNum.textContent = (Math.round(m * 100) / 100).toString();
+  }
+
+  // 顶部口碑
+  const repNum = document.getElementById("rep-num"), repBadge = document.getElementById("rep-badge");
+  function renderReputation() {
+    if (!repNum) return;
+    const r = VM.reputation();
+    repNum.textContent = `${VM.reputationName()} ${r}`;
+    if (repBadge) repBadge.style.color = r >= 70 ? "var(--accent-green)" : (r < 30 ? "#f85149" : "#d29922");
+  }
 
   function renderMap() {
     const data = VM.getData(), state = VM.getState(); mapBar.innerHTML = "";
@@ -34,7 +71,9 @@
     if (state.room !== "dining" || state.npcs.length === 0) { npcsSection.style.display = "none"; selectedNpcId = null; return; }
     npcsSection.style.display = "block"; npcsBar.innerHTML = "";
     for (const npc of state.npcs) {
-      const btn = document.createElement("button"); btn.className = "item-btn" + (selectedNpcId === npc.id ? " selected" : ""); btn.textContent = `${npc.name} (等 ${npc.patience}s) 想吃：${npc.orderName}`;
+      const btn = document.createElement("button"); btn.className = "item-btn" + (selectedNpcId === npc.id ? " selected" : "");
+      const tip = Math.round((VM.tipChanceOf ? VM.tipChanceOf(npc) : 0) * 100);
+      btn.textContent = `${npc.name} (等 ${npc.patience}s) 想吃：${npc.orderName} · 小费约 ${tip}%`;
       btn.onclick = () => { selectedNpcId = (selectedNpcId === npc.id) ? null : npc.id; renderNpcs(); updateHint(); };
       npcsBar.appendChild(btn);
     }
@@ -43,6 +82,7 @@
   function renderShop() {
     const state = VM.getState(), data = VM.getData();
     if (state.room !== "market") { shopSection.style.display = "none"; return; }
+    const kw = kwOf(shopFilter); markFilter(shopFilter, kw);
     const keepTop = shopBar.scrollTop; // 每 800ms 重建会清空列表，得把滚动位置还回去
     shopSection.style.display = "block"; shopBar.innerHTML = "";
 
@@ -51,24 +91,45 @@
     const stalls = market.stalls || [{ name: "商品", items: market.shop || [] }];
     if (stalls.length === 0) { shopBar.innerHTML = '<span class="empty">今天没有开张。</span>'; return; }
 
+    let shown = 0;
     for (const stall of stalls) {
+      const all = stall.items || [];
+      const goods = all.filter(item => {
+        const def = data.items[item.id] || {};
+        return hitText(kw, def.name || item.id, item.id);
+      });
+      if (kw && goods.length === 0) continue; // 搜索时藏掉整摊都没对上的摊位
+      shown += goods.length;
+
       const wrap = document.createElement("div"); wrap.className = "stall";
-      const title = document.createElement("div"); title.className = "stall-title"; title.textContent = stall.name;
+      const title = document.createElement("div"); title.className = "stall-title";
+      title.textContent = kw ? `${stall.name}（${goods.length}/${all.length}）` : stall.name;
       wrap.appendChild(title);
 
       const row = document.createElement("div"); row.className = "bar";
-      const goods = stall.items || [];
       if (goods.length === 0) {
         row.innerHTML = '<span class="empty">今天没货，明天再来看看。</span>';
       }
       for (const item of goods) {
         const def = data.items[item.id] || {}, btn = document.createElement("button");
-        btn.className = "item-btn"; btn.textContent = `买 ${def.name || item.id} (${item.price}元)`;
-        btn.onclick = () => { if (VM.buy(item.id, item.price)) renderInventory(); };
+        btn.className = "item-btn";
+        const qn = item.quality ? `·${VM.qualityName(item.quality)}` : "";
+        btn.textContent = `买 ${def.name || item.id}${qn} (${item.price}元)`;
+        if (item.quality && def.tool) {
+          const base = def.dur || 60, mul = [0, 0.7, 1, 1.3][item.quality] || 1;
+          btn.title = `品质${VM.qualityName(item.quality)}：耐久上限约 ${Math.round(base * mul)}，干活${item.quality === 3 ? "更快" : item.quality === 1 ? "更慢" : "正常"}`;
+        }
+        btn.onclick = () => { if (VM.buy(item.id, item.price, item.quality)) renderInventory(); };
         row.appendChild(btn);
       }
       wrap.appendChild(row);
       shopBar.appendChild(wrap);
+    }
+
+    if (kw && shown === 0) {
+      const none = document.createElement("span"); none.className = "empty";
+      none.textContent = `没有和「${kw}」对得上的商品`;
+      shopBar.innerHTML = ""; shopBar.appendChild(none);
     }
     shopBar.scrollTop = keepTop;
   }
@@ -87,18 +148,57 @@
 
   function renderInventory() {
     const state = VM.getState(), data = VM.getData(); invBar.innerHTML = "";
+    const kw = kwOf(invFilter); markFilter(invFilter, kw);
     if (state.inv.length === 0) { invBar.innerHTML = '<span class="empty">（空）</span>'; return; }
+
+    let shown = 0;
+
+    // 工具：一件一个，带品质和耐久条
+    for (const { it } of VM.tools()) {
+      if (!hitText(kw, it.name, (data.items[it.id] || {}).name, it.id)) continue;
+      shown++;
+      const qName = VM.qualityName(it.quality), pct = Math.round(it.dur / it.maxDur * 100);
+      const btn = document.createElement("button"); btn.className = "item-btn";
+      btn.textContent = `${it.name}·${qName} ${it.dur}/${it.maxDur}`;
+      btn.title = it.dur > 0 ? `品质${qName}，耐久 ${it.dur}/${it.maxDur}` : "已经用到头了，去维修铺修一下";
+      btn.style.opacity = it.dur > 0 ? "0.85" : "0.45";
+      if (it.dur <= 0) btn.style.borderColor = "#f85149";
+      invBar.appendChild(btn);
+    }
+
     const counts = {};
-    for (const item of state.inv) { const key = `${item.id}_${item.state || 'default'}`; if (!counts[key]) counts[key] = { ...item, count: 0 }; counts[key].count++; }
+    for (const item of state.inv) {
+      if (VM.isTool(item.id)) continue;
+      const key = `${item.id}_${item.state || 'default'}`; if (!counts[key]) counts[key] = { ...item, count: 0 }; counts[key].count++;
+    }
     for (const key in counts) {
       const item = counts[key], def = data.items[item.id] || {}, stateDef = (def.states || {})[item.state] || {};
-      const btn = document.createElement("button"); btn.className = "item-btn"; btn.textContent = `${stateDef.desc || def.name || item.id} *${item.count}`;
+      const label = stateDef.desc || def.name || item.id;
+      if (!hitText(kw, label, def.name, item.id)) continue;
+      shown++;
+      const btn = document.createElement("button"); btn.className = "item-btn"; btn.textContent = `${label} *${item.count}`;
       if (!!def.states) {
         btn.title = "点击放到台面";
         btn.onclick = () => { selectedItemId = null; VM.input(`放上台面 ${item.id}`); renderItems(); renderInventory(); renderCommands(); updateHint(); };
       } else { btn.title = "工具"; btn.style.opacity = "0.7"; btn.style.cursor = "default"; }
       invBar.appendChild(btn);
     }
+
+    if (kw && shown === 0) {
+      const none = document.createElement("span"); none.className = "empty";
+      none.textContent = `背包里没有和「${kw}」对得上的东西`;
+      invBar.innerHTML = ""; invBar.appendChild(none);
+    }
+  }
+
+  // 输入即筛，不做节流：本地数据量小，直接重绘
+  if (invFilter) {
+    invFilter.oninput = () => renderInventory();
+    invFilter.onkeydown = e => { if (e.key === "Escape") { invFilter.value = ""; renderInventory(); } };
+  }
+  if (shopFilter) {
+    shopFilter.oninput = () => renderShop();
+    shopFilter.onkeydown = e => { if (e.key === "Escape") { shopFilter.value = ""; renderShop(); } };
   }
 
   function renderCommands() {
@@ -109,8 +209,7 @@
       const itemInst = state.items[selectedItemId], itemDef = data.items[itemInst.id] || {}, stateDef = (itemDef.states || {})[itemInst.state] || {}, actions = stateDef.actions || {};
       for (const actionName in actions) {
         const actionCfg = actions[actionName];
-        let reqTools = typeof actionCfg === 'object' ? actionCfg.requireTools : null, hasAllTools = true, missingTools = [];
-        if (reqTools) { for (const t of reqTools) { if (!state.inv.some(i => i.id === t)) { missingTools.push(data.items[t]?.name || t); hasAllTools = false; } } }
+        let reqTools = typeof actionCfg === 'object' ? actionCfg.requireTools : null, missingTools = reqTools ? missingToolNames(reqTools) : [], hasAllTools = missingTools.length === 0;
         const btn = document.createElement("button"); btn.className = "cmd-btn scene-btn"; btn.textContent = actionName;
         if (!hasAllTools) {
           btn.disabled = true; btn.style.opacity = "0.4"; btn.style.cursor = "not-allowed"; btn.title = `缺少工具：${missingTools.join("、")}`;
@@ -127,8 +226,7 @@
       if (cmd.room && cmd.room !== state.room) continue;
       if (cmd.isSceneAction) continue;
 
-      let missingTools = [];
-      if (cmd.requireTools) { for (const t of cmd.requireTools) { if (!state.inv.some(i => i.id === t)) missingTools.push(data.items[t]?.name || t); } }
+      let missingTools = cmd.requireTools ? missingToolNames(cmd.requireTools) : [];
       const hasAllTools = missingTools.length === 0;
 
       const btn = document.createElement("button"); btn.textContent = verb; btn.className = "cmd-btn";
@@ -153,6 +251,89 @@
       }
       commandsBar.appendChild(btn);
     }
+
+    // 低保：钱见底、身上又没有一件能用的工具时，才冒出来
+    if (VM.canClaimWelfare()) {
+      const wBtn = document.createElement("button");
+      wBtn.className = "cmd-btn";
+      wBtn.textContent = "🆘 领取低保厨具";
+      wBtn.style.color = "var(--accent-green)";
+      wBtn.style.borderColor = "var(--accent-green)";
+      wBtn.title = "钱不到 20 元、又没有能用的工具时才能领，每个存档一次";
+      wBtn.onclick = () => {
+        if (VM.claimWelfare()) { renderInventory(); renderCommands(); updateHint(); }
+      };
+      commandsBar.appendChild(wBtn);
+    }
+  }
+
+  function renderRepair() {
+    const state = VM.getState();
+    if (state.room !== "repair") { repairSection.style.display = "none"; return; }
+    repairSection.style.display = "block";
+    const keepTop = repairBar.scrollTop;
+    repairBar.innerHTML = "";
+    const list = VM.tools();
+    if (!list.length) { repairBar.innerHTML = '<span class="empty">你身上一件工具都没有，先去早市杂货摊买。</span>'; repairBar.scrollTop = keepTop; return; }
+    for (const { it, i } of list) {
+      const pct = Math.round(it.dur / it.maxDur * 100);
+      const cls = it.dur <= 0 ? "dead" : pct < 30 ? "low" : "";
+      const card = document.createElement("div"); card.className = "tool-card";
+      card.innerHTML = `<span class="tool-name tool-q${it.quality}">${it.name}·${VM.qualityName(it.quality)}</span>` +
+        `<span class="dur-wrap"><span class="dur-fill ${cls}" style="width:${pct}%"></span></span>` +
+        `<span class="dur-text">${it.dur}/${it.maxDur}</span>`;
+      for (const tier of [1, 2, 3]) {
+        const q = VM.repairQuote(it, tier);
+        const b = document.createElement("button");
+        b.className = "cmd-btn"; b.style.fontSize = "12px"; b.style.padding = "3px 8px";
+        b.textContent = `${q.name} +${q.add} (${q.price}元)`;
+        if (q.full) { b.disabled = true; b.style.opacity = "0.35"; b.style.cursor = "not-allowed"; }
+        else if (state.money < q.price) { b.disabled = true; b.style.opacity = "0.35"; b.style.cursor = "not-allowed"; b.title = "钱不够"; }
+        else b.onclick = () => { VM.repair(i, tier); renderRepair(); renderInventory(); updateHint(); };
+        card.appendChild(b);
+      }
+      repairBar.appendChild(card);
+    }
+    repairBar.scrollTop = keepTop;
+  }
+
+  function renderDecor() {
+    const state = VM.getState();
+    if (state.room !== "dining") { decorSection.style.display = "none"; return; }
+    decorSection.style.display = "block";
+    const keepTop = decorBar.scrollTop;
+    const map = VM.decor();
+    decorTitle.textContent = `餐厅改造（在座 ${state.npcs.length}/${VM.seats()} 位）`;
+    decorBar.innerHTML = "";
+    for (const key of ["wall", "chair", "table"]) {
+      const d = map[key];
+      const card = document.createElement("div"); card.className = "decor-card";
+      const main = document.createElement("div"); main.className = "decor-main";
+      const v = d.value || {};
+      const effectNow = key === "wall" ? `口碑 +${v.repBonus || 0} · 价格容忍 +${v.tolBonus || 0}`
+        : key === "chair" ? `耐心 +${v.patienceBonus || 0}s · 小费 ×${v.tipMul || 1}`
+        : `座位 ${v.seats || 1}`;
+      const nv = d.next ? d.next.value || {} : null;
+      const effectNext = !nv ? "" : key === "wall" ? `口碑 +${nv.repBonus} · 价格容忍 +${nv.tolBonus}`
+        : key === "chair" ? `耐心 +${nv.patienceBonus}s · 小费 ×${nv.tipMul}`
+        : `座位 ${nv.seats}`;
+      main.innerHTML =
+        `<div class="decor-head">${d.icon} ${d.name} · ${d.levelName}<span class="lv">${d.level}/${d.maxLevel}</span></div>` +
+        `<div class="decor-text">${d.levelDesc || d.desc}　当前：${effectNow}</div>` +
+        (d.next
+          ? `<div class="decor-next">升级为「${d.next.name}」→ ${effectNext}（${d.next.price} 元）</div>`
+          : `<div class="decor-next">已经是最高档了</div>`);
+      const btn = document.createElement("button");
+      if (!d.next) { btn.textContent = "已满级"; btn.disabled = true; }
+      else {
+        btn.textContent = `升级 ${d.next.price} 元`;
+        if (state.money < d.next.price) { btn.disabled = true; btn.title = "钱不够"; }
+        else btn.onclick = () => { if (VM.upgradeDecor(key)) { renderDecor(); renderMoney(); renderReputation(); renderNpcs(); } };
+      }
+      card.appendChild(main); card.appendChild(btn);
+      decorBar.appendChild(card);
+    }
+    decorBar.scrollTop = keepTop;
   }
 
   function updateHint() {
@@ -169,8 +350,120 @@
     hintEl.textContent = `已选中台面：${stateDef.desc || def.name || selectedItemId}（再次点击取消选中）`;
   }
 
-  renderMap(); renderShop(); renderNpcs(); renderItems(); renderInventory(); renderCommands(); updateHint();
-  setInterval(() => { renderMap(); renderShop(); renderNpcs(); renderItems(); renderInventory(); renderCommands(); updateHint(); }, 800);
+  function refreshAll() { renderMap(); renderShop(); renderNpcs(); renderItems(); renderInventory(); renderRepair(); renderDecor(); renderCommands(); renderMoney(); renderReputation(); updateHint(); }
+  refreshAll();
+  setInterval(refreshAll, 800);
+
+  // ==================== 键盘命令行（打字玩） ====================
+  const cmdInput = document.getElementById("cmd-input");
+  const cmdHint = document.getElementById("cmd-hint");
+  const HISTORY_KEY = "kitchen_cmd_history", HINT_DEFAULT = "↑↓ 历史 · Tab 补全";
+  let cmdHistory = [];
+  try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); if (Array.isArray(h)) cmdHistory = h.filter(t => typeof t === "string"); } catch (e) { cmdHistory = []; }
+  let histPos = -1, histDraft = "";
+
+  function saveHistory(text) {
+    cmdHistory = cmdHistory.filter(t => t !== text);
+    cmdHistory.unshift(text);
+    if (cmdHistory.length > 60) cmdHistory.length = 60;
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(cmdHistory)); } catch (e) {}
+    histPos = -1;
+  }
+
+  // Tab 补全的候选：动词（命令 + 当前台面能做的动作）、物品名
+  function verbPool() {
+    const data = VM.getData(), st = VM.getState(), pool = new Set(Object.keys(data.commands));
+    for (const k in data.commands) (data.commands[k].aliases || []).forEach(a => pool.add(a));
+    for (const id in st.items) {
+      const sd = ((data.items[id] || {}).states || {})[st.items[id].state] || {};
+      Object.keys(sd.actions || {}).forEach(a => pool.add(a));
+    }
+    return [...pool];
+  }
+  function itemPool() {
+    const data = VM.getData(), st = VM.getState(), pool = new Set();
+    for (const id in st.items) {
+      const it = st.items[id], def = data.items[id] || {};
+      const sd = (def.states || {})[it.state] || {};
+      if (sd.desc) pool.add(sd.desc);
+      if (def.name) pool.add(def.name);
+    }
+    for (const it of st.inv) {
+      const def = data.items[it.id] || {};
+      if (def.name) pool.add(def.name);
+    }
+    return [...pool];
+  }
+
+  function completeCmd() {
+    if (!cmdInput) return;
+    const val = cmdInput.value;
+    const words = val.split(/\s+/);
+    const typingNew = /\s$/.test(val) || val === "";
+    const frag = typingNew ? "" : words[words.length - 1];
+    const isVerb = words.length === 1 && !typingNew;
+    const pool = isVerb ? verbPool() : itemPool();
+    const hits = [...new Set(pool)].filter(w => w.startsWith(frag));
+    if (!hits.length) { if (cmdHint) cmdHint.textContent = frag ? `没有「${frag}」开头的` : HINT_DEFAULT; return; }
+    const head = val.slice(0, val.length - frag.length);
+    if (hits.length === 1) {
+      cmdInput.value = head + hits[0] + " ";
+      if (cmdHint) cmdHint.textContent = HINT_DEFAULT;
+      return;
+    }
+    let pre = hits[0];
+    for (const h of hits) { while (pre && !h.startsWith(pre)) pre = pre.slice(0, -1); if (!pre) break; }
+    if (pre && pre.length > frag.length) cmdInput.value = head + pre;
+    if (cmdHint) cmdHint.textContent = hits.slice(0, 6).join(" / ");
+  }
+
+  function submitCmd() {
+    if (!cmdInput) return;
+    const text = cmdInput.value.trim();
+    if (!text) return;
+    cmdInput.value = "";
+    saveHistory(text);
+    VM.input(text);
+    refreshAll();
+    if (screen) screen.scrollTop = screen.scrollHeight;
+  }
+
+  if (cmdInput) {
+    cmdInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); submitCmd(); }
+      else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!cmdHistory.length) return;
+        if (histPos === -1) histDraft = cmdInput.value;
+        histPos = Math.min(histPos + 1, cmdHistory.length - 1);
+        cmdInput.value = cmdHistory[histPos];
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (histPos <= 0) { histPos = -1; cmdInput.value = histDraft; return; }
+        histPos--;
+        cmdInput.value = cmdHistory[histPos];
+      } else if (e.key === "Tab") { e.preventDefault(); completeCmd(); }
+      else if (e.key === "Escape") { cmdInput.value = ""; if (cmdHint) cmdHint.textContent = HINT_DEFAULT; cmdInput.blur(); }
+      else if (cmdHint) { cmdHint.textContent = HINT_DEFAULT; }
+    });
+    cmdInput.addEventListener("blur", () => { if (cmdHint) cmdHint.textContent = HINT_DEFAULT; });
+
+    // 没点输入框也行：直接敲字就落进命令行（弹窗、别的输入框里除外）
+    document.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key === "Dead") return;
+      const t = e.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key.length !== 1) return;
+      const modalOpen = [...document.querySelectorAll(".modal-overlay")].some(m => getComputedStyle(m).display !== "none");
+      if (modalOpen) return;
+      const cover = document.getElementById("cover");
+      if (cover && !cover.classList.contains("hidden")) return;
+      e.preventDefault();
+      cmdInput.focus();
+      cmdInput.value += e.key;
+    });
+  }
+
 
   // ==================== 存读档 ====================
   const modal = document.getElementById("save-modal"), modalTitle = document.getElementById("modal-title"), saveInputArea = document.getElementById("save-input-area"), saveListArea = document.getElementById("save-list-area"), saveNameInput = document.getElementById("save-name-input");
@@ -290,6 +583,173 @@
     }).join("");
     recipeBody.innerHTML = `<div class="empty" style="margin-bottom:6px;">共 ${list.length} 道，按售价从低到高</div>` + rows;
   }
+
+  // ==================== 搜索与背包整理 ====================
+  const searchModal = document.getElementById("search-modal"), searchInput = document.getElementById("search-input"), searchResults = document.getElementById("search-results");
+  const searchBtn = document.getElementById("btn-open-search");
+
+  function rowEl(mainText, subText) {
+    const row = document.createElement("div"); row.className = "search-row";
+    const main = document.createElement("div"); main.className = "sr-main";
+    main.textContent = mainText;
+    if (subText) { const sub = document.createElement("div"); sub.className = "sr-sub"; sub.textContent = subText; main.appendChild(sub); }
+    row.appendChild(main);
+    return row;
+  }
+
+  function renderSearch() {
+    if (!searchResults) return;
+    const kw = searchInput ? searchInput.value : "";
+    const typing = String(kw || "").trim().length > 0;
+    const res = VM.search(kw);
+    // 没输入关键词时只显示身上的东西，摊位和菜谱要搜才展开（不然一次列出 160 多条）
+    if (!typing) { res.shop = []; res.recipes = []; }
+    searchResults.innerHTML = "";
+    const total = res.bag.length + res.table.length + res.shop.length + res.recipes.length;
+    if (!total) {
+      searchResults.innerHTML = typing
+        ? `<div class="search-empty">没找到「${kw}」，换个词试试。</div>`
+        : `<div class="search-empty">背包和台面都是空的。输入关键词可以搜摊位货品和菜谱。</div>`;
+      return;
+    }
+
+    function group(title, list, build) {
+      if (!list.length) return;
+      const h = document.createElement("div"); h.className = "search-group"; h.textContent = `${title}（${list.length}）`;
+      searchResults.appendChild(h);
+      list.forEach(x => searchResults.appendChild(build(x)));
+    }
+
+    group("背包", res.bag, b => {
+      const row = rowEl(`${b.name} ×${b.count}${b.tool ? "（工具）" : ""}`, "放上台面后才能在厨房加工");
+      const put = document.createElement("button"); put.textContent = "放台面";
+      put.onclick = () => { VM.input(`放上台面 ${b.id}`); renderSearch(); renderItems(); renderInventory(); };
+      const del = document.createElement("button"); del.className = "danger"; del.textContent = "扔掉";
+      del.onclick = () => {
+        const ans = b.count > 1 ? prompt(`扔掉几个「${b.name}」？（共 ${b.count} 个）`, "1") : "1";
+        if (ans === null) return;
+        VM.dropItem(b.id, ans);
+        renderSearch(); renderInventory(); renderItems();
+      };
+      row.appendChild(put); row.appendChild(del);
+      return row;
+    });
+
+    group("台面", res.table, t => {
+      const row = rowEl(t.name, `物品：${t.base}`);
+      const sel = document.createElement("button"); sel.textContent = "选中";
+      sel.onclick = () => { selectedItemId = t.id; renderItems(); renderCommands(); updateHint(); searchModal.style.display = "none"; };
+      const bin = document.createElement("button"); bin.className = "danger"; bin.textContent = "倒掉";
+      bin.onclick = () => { VM.dropTable(t.id); renderSearch(); renderItems(); renderInventory(); };
+      row.appendChild(sel); row.appendChild(bin);
+      return row;
+    });
+
+    group("当前摊位", res.shop, s => {
+      const row = rowEl(`${s.name}　${s.price} 元`, `${s.stall}${s.quality ? " · " + VM.qualityName(s.quality) + "品质" : ""}`);
+      const buy = document.createElement("button"); buy.textContent = "买";
+      buy.onclick = () => { VM.buy(s.id, s.price, s.quality); renderSearch(); renderInventory(); renderMoney(); };
+      row.appendChild(buy);
+      return row;
+    });
+
+    group("菜谱", res.recipes, r => {
+      const row = rowEl(`${r.name}　参考价 ${r.price} 元`, `配料：${r.ings}${r.unlocked ? "" : "（还没解锁）"}`);
+      return row;
+    });
+  }
+
+  if (searchBtn && searchModal) {
+    searchBtn.onclick = () => {
+      searchInput.value = "";
+      renderSearch();
+      searchModal.style.display = "flex";
+      setTimeout(() => searchInput.focus(), 50);
+    };
+    searchInput.oninput = renderSearch;
+    document.getElementById("btn-close-search").onclick = () => searchModal.style.display = "none";
+  }
+
+  // ==================== Q&A 常见问题（封面入口 + 游戏内入口，同一个弹窗） ====================
+  const qaBtn = document.getElementById("btn-open-qa"), qaModal = document.getElementById("qa-modal"),
+    qaList = document.getElementById("qa-list"), qaSearch = document.getElementById("qa-search"),
+    qaTitle = document.getElementById("qa-title"), qaIntro = document.getElementById("qa-intro"),
+    coverQaBtn = document.getElementById("cover-qa-btn");
+  let qaData = null, qaLoading = false;
+
+  // 往容器里画问答；kw 非空时只留命中的，并且直接展开
+  function buildQA(container, kw) {
+    if (!container) return 0;
+    const key = String(kw || "").trim().toLowerCase();
+    const hit = s => !key || String(s || "").toLowerCase().includes(key);
+    container.innerHTML = "";
+    let shown = 0;
+    for (const g of (qaData.groups || [])) {
+      const items = (g.items || []).filter(it => hit(it.q) || hit(it.a));
+      if (!items.length) continue;
+      const head = document.createElement("div"); head.className = "qa-group";
+      head.textContent = key ? `${g.name}（${items.length}）` : g.name;
+      container.appendChild(head);
+      for (const it of items) {
+        shown++;
+        const box = document.createElement("details"); box.className = "qa-item";
+        const sum = document.createElement("summary"); sum.textContent = it.q || "";
+        const ans = document.createElement("div"); ans.className = "qa-a"; ans.textContent = it.a || "";
+        box.appendChild(sum); box.appendChild(ans);
+        if (key) box.open = true;
+        container.appendChild(box);
+      }
+    }
+    return shown;
+  }
+
+  function renderQA() {
+    if (!qaList) return;
+    if (!qaData) {
+      qaList.innerHTML = qaLoading
+        ? '<div class="qa-empty">正在读取 Q&amp;A…</div>'
+        : '<div class="qa-empty">Q&amp;A 没读到：data/Q&amp;A.json 要跟 index.html 一起放上去。</div>';
+      return;
+    }
+    const kw = String((qaSearch && qaSearch.value) || "").trim();
+    const n = buildQA(qaList, kw);
+    if (!n) {
+      const none = document.createElement("div"); none.className = "qa-empty";
+      none.textContent = `没有和「${kw}」相关的问题`;
+      qaList.appendChild(none);
+    }
+  }
+
+  function loadQA() {
+    if (qaData || qaLoading) return;
+    qaLoading = true;
+    renderQA();
+    fetch("./data/Q&A.json")
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(d => {
+        qaData = d; qaLoading = false;
+        if (qaTitle && d.title) qaTitle.textContent = "❓ " + d.title;
+        if (qaIntro && d.intro) qaIntro.textContent = d.intro;
+        renderQA();
+      })
+      .catch(() => { qaLoading = false; renderQA(); });
+  }
+
+  function openQA() {
+    if (!qaModal) return;
+    qaModal.style.display = "flex";
+    loadQA(); renderQA();
+    if (qaSearch) setTimeout(() => qaSearch.focus(), 50);
+  }
+
+  if (qaModal) {
+    if (qaSearch) qaSearch.oninput = renderQA;
+    const closeBtn = document.getElementById("btn-close-qa");
+    if (closeBtn) closeBtn.onclick = () => (qaModal.style.display = "none");
+  }
+  if (qaBtn) qaBtn.onclick = openQA;
+  if (coverQaBtn) coverQaBtn.onclick = openQA;
+  loadQA(); // 封面就可能点，先悄悄取一次，点开就是现成的
 
   // ==================== 更新日志 ====================
   const updateBtn = document.getElementById("update-btn"), updateModal = document.getElementById("update-modal"), updateBody = document.getElementById("update-body");

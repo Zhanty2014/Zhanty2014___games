@@ -39,6 +39,20 @@
   }
   #theme-btn:hover { background: var(--btn-hover); }
 
+  #money-badge {
+    align-self: flex-start; flex-shrink: 0;
+    font-size: 12px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--accent-green);
+    font-weight: bold;
+  }
+  #status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #rep-badge {
+    flex-shrink: 0;
+    font-size: 12px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg-panel); border: 1px solid var(--border-color); color: #d29922;
+    font-weight: bold; cursor: default;
+  }
+
   #cover { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-screen); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease; }
   #cover.hidden { opacity: 0; pointer-events: none; }
   .cover-title { font-size: 48px; font-weight: bold; color: var(--accent-blue); margin-bottom: 10px; }
@@ -108,12 +122,47 @@
   .tut-tip-bar .tut-skip { border-color: transparent; background: transparent; color: var(--text-muted); }
 
   #screen { flex: 1 1 auto; min-height: 130px; max-height: 42vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; padding: 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
+  /* 键盘命令输入行 */
+  #cmdline { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 5px 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
+  #cmdline .caret { color: var(--accent-green); font-weight: bold; flex-shrink: 0; }
+  #cmd-input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14px; padding: 2px 0; border: none; outline: none; background: transparent; color: var(--text-main); }
+  #cmd-input::placeholder { color: var(--text-muted); opacity: 0.75; }
+  #cmdline:focus-within { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.14); }
+  #cmd-hint { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+  #cmdline.disabled { opacity: 0.45; }
   .line { margin: 2px 0; }
   .line.echo { color: var(--accent-blue); }
   .line.sys { color: var(--text-muted); font-style: italic; }
   .section { flex-shrink: 0; }
   .section-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  /* 背包 / 摊位 内嵌筛选框 */
+  .inline-filter {
+    font: inherit; font-size: 12px; padding: 3px 9px; margin-left: 8px; width: 132px;
+    border: 1px solid var(--border-color); border-radius: 11px;
+    background: var(--bg-screen); color: var(--text-main); outline: none;
+    transition: border-color 0.15s, width 0.15s;
+  }
+  .inline-filter::placeholder { color: var(--text-muted); }
+  .inline-filter:focus { border-color: var(--accent-blue); width: 170px; }
+  .inline-filter.has-text { border-color: var(--accent-blue); color: var(--accent-blue); }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* 餐厅改造卡片 */
+  #decor-bar { display: flex; flex-direction: column; gap: 8px; max-height: min(38vh, 340px); overflow-y: auto; }
+  .decor-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel);
+  }
+  .decor-main { flex: 1 1 auto; min-width: 0; }
+  .decor-head { font-size: 13px; font-weight: bold; color: var(--text-main); margin-bottom: 2px; }
+  .decor-head .lv { font-size: 11px; color: var(--text-muted); font-weight: normal; margin-left: 6px; }
+  .decor-text { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .decor-next { font-size: 12px; color: var(--accent-blue); margin-top: 3px; }
+  .decor-card button {
+    flex-shrink: 0; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--accent-green); background: rgba(63,185,80,0.1); color: var(--accent-green); transition: all 0.15s;
+  }
+  .decor-card button:hover:not(:disabled) { background: var(--accent-green); color: #fff; }
+  .decor-card button:disabled { border-color: var(--border-color); background: var(--btn-bg); color: var(--text-muted); cursor: not-allowed; opacity: 0.6; }
   #map-bar { display: flex; gap: 10px; }
   .map-btn { flex: 1; padding: 10px 0; font-size: 15px; font-weight: bold; text-align: center; border: 2px solid var(--border-color); border-radius: 6px; background: var(--bg-panel); color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
   .map-btn:hover { border-color: var(--text-muted); color: var(--text-main); }
@@ -136,11 +185,46 @@
   .stall:last-child { margin-bottom: 0; }
   #hint { font-size: 12px; color: var(--text-muted); flex-shrink: 0; min-height: 1em; }
 
+  /* 工具品质与耐久 */
+  .tool-card { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; margin-bottom: 6px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--btn-bg); }
+  .tool-name { font-size: 13px; font-weight: bold; }
+  .tool-q1 { color: #8b949e; }
+  .tool-q2 { color: var(--accent-blue); }
+  .tool-q3 { color: var(--accent-purple); }
+  .dur-wrap { width: 90px; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+  .dur-fill { height: 100%; background: var(--accent-green); }
+  .dur-fill.low { background: #d29922; }
+  .dur-fill.dead { background: #f85149; }
+  .dur-text { font-size: 11px; color: var(--text-muted); }
+  #repair-bar { max-height: min(34vh, 300px); overflow-y: auto; padding-right: 4px; }
+
   /* 弹窗通用 */
   .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
   .modal-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; width: 90%; max-width: 400px; }
   .modal-content h3 { color: var(--text-main); margin-bottom: 15px; font-size: 18px; }
   #save-name-input, .menu-price-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #search-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #search-input:focus { border-color: var(--accent-blue); }
+  .search-group { font-size: 12px; color: var(--text-muted); margin: 10px 0 6px; }
+  .search-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 6px; background: var(--bg-screen); }
+  .search-row .sr-main { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--text-main); }
+  .search-row .sr-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .search-row button { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 5px; cursor: pointer; border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-main); flex-shrink: 0; }
+  .search-row button:hover { background: var(--btn-hover); }
+  .search-row button.danger { color: #f85149; border-color: #f85149; }
+  .search-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px; }
+  /* Q&A */
+  #qa-search { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #qa-search:focus { border-color: var(--accent-blue); }
+  .qa-group { font-size: 12px; color: var(--accent-purple); font-weight: bold; margin: 12px 0 6px; }
+  .qa-item { border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 6px; background: var(--bg-screen); }
+  .qa-item summary { cursor: pointer; padding: 8px 10px; font-size: 13px; color: var(--text-main); list-style: none; display: flex; gap: 6px; align-items: baseline; }
+  .qa-item summary::-webkit-details-marker { display: none; }
+  .qa-item summary::before { content: "▸"; color: var(--accent-blue); flex-shrink: 0; }
+  .qa-item[open] summary::before { content: "▾"; }
+  .qa-item[open] summary { color: var(--accent-blue); }
+  .qa-item .qa-a { padding: 0 12px 10px 26px; font-size: 12.5px; color: var(--text-muted); line-height: 1.75; }
+  .qa-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 14px; }
   #save-name-input:focus, .menu-price-input:focus { border-color: var(--accent-blue); }
   .save-list-item { background: var(--btn-bg); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
   .save-list-info { display: flex; flex-direction: column; }
@@ -151,6 +235,10 @@
 </head>
 <body>
   <button id="theme-btn">🌙 深色模式</button>
+  <div id="status-row">
+    <div id="money-badge">💰 <span id="money-num">0</span> 元</div>
+    <div id="rep-badge" title="口碑影响客人的心理价位、小费概率和客流">⭐ <span id="rep-num">小有名气 50</span></div>
+  </div>
   <div id="cover">
     <div class="cover-emoji">🍳</div>
     <div class="cover-title">厨房模拟器——文字mud游戏</div>
@@ -158,15 +246,23 @@
     <button id="start-btn">开始游戏</button>
     <button id="recipe-btn" class="cover-ghost">📖 看菜谱</button>
     <button id="update-btn" class="cover-ghost">📜 更新日志</button>
+    <button id="cover-qa-btn" class="cover-ghost">❓ 常见问题</button>
   </div>
 
   <div id="screen"></div>
+  <div id="cmdline">
+    <span class="caret">&gt;</span>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="打字下命令：切 番茄 / 放 番茄 / 炒 鸡蛋 / 背包 / 帮助">
+    <span id="cmd-hint">↑↓ 历史 · Tab 补全</span>
+  </div>
 
   <div class="section"><div class="section-title">地图导航</div><div id="map-bar"></div></div>
-  <div class="section" id="shop-section" style="display: none;"><div class="section-title">早市摊位</div><div id="shop-bar"></div></div>
+  <div class="section" id="shop-section" style="display: none;"><div class="section-title">早市摊位 <input type="text" id="shop-filter" class="inline-filter" placeholder="筛选商品"></div><div id="shop-bar"></div></div>
+  <div class="section" id="repair-section" style="display: none;"><div class="section-title">维修铺（工具耐久见底了就来这儿）</div><div id="repair-bar"></div></div>
+  <div class="section" id="decor-section" style="display: none;"><div class="section-title" id="decor-title">餐厅改造</div><div id="decor-bar"></div></div>
   <div class="section" id="npcs-section" style="display: none;"><div class="section-title">餐厅顾客（先点顾客，再点台面菜出餐）</div><div id="npcs-bar" class="bar"></div></div>
   <div class="section"><div class="section-title">台面物品（点击选中）</div><div id="items-bar" class="bar"></div></div>
-  <div class="section"><div class="section-title">背包（点击食材放上台面）</div><div id="inventory-bar" class="bar"></div></div>
+  <div class="section"><div class="section-title">背包（点击食材放上台面） <input type="text" id="inv-filter" class="inline-filter" placeholder="筛选背包"></div><div id="inventory-bar" class="bar"></div></div>
   <div class="section"><div class="section-title">场景动作</div><div id="scene-actions-bar" class="bar"></div></div>
   <div class="section">
     <div class="section-title">基础操作</div>
@@ -176,10 +272,11 @@
       <button id="btn-open-load" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">📂 读取存档</button>
       <button id="btn-open-menu" class="cmd-btn" style="color: var(--accent-yellow); border-color: var(--accent-yellow);">📋 管理菜单</button>
       <button id="btn-tutorial" class="cmd-btn" style="color: var(--accent-blue); border-color: var(--accent-blue);">🎓 新手引导</button>
+      <button id="btn-open-search" class="cmd-btn" style="color: var(--accent-blue); border-color: var(--accent-blue);">🔍 搜索物品</button>
+      <button id="btn-open-qa" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">❓ Q&amp;A</button>
     </div>
   </div>
   <div id="hint"></div>
-
   <!-- 存档弹窗 -->
   <div id="save-modal" class="modal-overlay">
     <div class="modal-content">
@@ -224,12 +321,33 @@
     </div>
   </div>
 
+  <!-- 搜索与背包整理弹窗 -->
+  <div id="search-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <h3>🔍 搜索与整理</h3>
+      <input type="text" id="search-input" placeholder="输入名称，比如 番茄 / 炒 / 蛋（留空显示全部）">
+      <div id="search-results" style="max-height: 58vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-search" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
   <!-- 更新日志弹窗 -->
   <div id="update-modal" class="modal-overlay">
     <div class="modal-content" style="max-width: 560px;">
       <h3>📜 更新日志</h3>
       <div id="update-body" style="max-height: 60vh; overflow-y: auto; margin-bottom: 14px;"></div>
       <button id="btn-close-update" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- Q&A 常见问题弹窗 -->
+  <div id="qa-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 620px;">
+      <h3 id="qa-title">❓ Q&amp;A · 常见问题</h3>
+      <div id="qa-intro" style="font-size:12px; color:var(--text-muted); margin:-6px 0 10px; line-height:1.6;"></div>
+      <input type="text" id="qa-search" placeholder="搜关键词，比如 钱 / 耐久 / 小费（留空看全部）">
+      <div id="qa-list" style="max-height: 58vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-qa" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
     </div>
   </div>
 
