@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>厨房模拟器 · 文字版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+<style>
+  /* 默认：浅色模式 */
+  :root {
+    --bg-main: #f6f8fa; --bg-panel: #ffffff; --bg-screen: #ffffff; --text-main: #24292f;
+    --text-muted: #57606a; --border-color: #d0d7de; --btn-bg: #f6f8fa; --btn-hover: #eaeef2;
+    --accent-blue: #0969da; --accent-green: #1a7f37; --accent-purple: #8250df;
+    --accent-yellow: #9a6700;
+  }
+  /* 深色模式 */
+  [data-theme="dark"] {
+    --bg-main: #0d1117; --bg-panel: #161b22; --bg-screen: #010409; --text-main: #c9d1d9;
+    --text-muted: #8b949e; --border-color: #30363d; --btn-bg: #21262d; --btn-hover: #30363d;
+    --accent-blue: #58a6ff; --accent-green: #3fb950; --accent-purple: #d2a8ff;
+    --accent-yellow: #e3b341;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg-main); color: var(--text-main);
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 15px; line-height: 1.6; display: flex; flex-direction: column;
+    padding: 12px 12px 28px; gap: 8px; min-height: 100vh; overflow-x: hidden; overflow-y: auto;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  #theme-btn {
+    position: absolute; top: 12px; right: 12px; z-index: 1000;
+    font-size: 12px; padding: 6px 10px; border-radius: 20px; cursor: pointer;
+    background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-main);
+    transition: all 0.2s;
+  }
+  #theme-btn:hover { background: var(--btn-hover); }
+
+  #money-badge {
+    align-self: flex-start; flex-shrink: 0;
+    font-size: 12px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--accent-green);
+    font-weight: bold;
+  }
+  #status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #rep-badge {
+    flex-shrink: 0;
+    font-size: 12px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg-panel); border: 1px solid var(--border-color); color: #d29922;
+    font-weight: bold; cursor: default;
+  }
+
+  #cover { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-screen); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease; }
+  #cover.hidden { opacity: 0; pointer-events: none; }
+  .cover-title { font-size: 48px; font-weight: bold; color: var(--accent-blue); margin-bottom: 10px; }
+  .cover-subtitle { font-size: 16px; color: var(--text-muted); margin-bottom: 40px; }
+  .cover-emoji { font-size: 80px; margin-bottom: 20px; animation: bounce 2s infinite ease-in-out; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+  #start-btn { font: inherit; font-size: 20px; padding: 12px 36px; border-radius: 8px; cursor: pointer; border: 2px solid var(--accent-green); background: rgba(63,185,80,0.1); color: var(--accent-green); transition: all 0.2s; }
+  #start-btn:hover { background: var(--accent-green); color: #fff; }
+
+  .cover-ghost {
+    margin-top: 12px; font: inherit; font-size: 13px; padding: 7px 18px; border-radius: 8px;
+    cursor: pointer; background: transparent; border: 1px solid var(--border-color);
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .cover-ghost:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  /* 更新日志 */
+  .log-entry { margin-bottom: 16px; }
+  .log-entry:last-child { margin-bottom: 0; }
+  .log-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .log-ver { font-size: 14px; font-weight: bold; color: var(--accent-blue); }
+  .log-date { font-size: 12px; color: var(--text-muted); }
+  .log-entry ul { padding-left: 18px; }
+  .log-entry li { font-size: 13px; line-height: 1.8; color: var(--text-main); }
+
+  /* 菜谱大全 */
+  .recipe-row { padding: 7px 0; border-bottom: 1px dashed var(--border-color); }
+  .recipe-row:last-child { border-bottom: none; }
+  .recipe-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .recipe-name { font-size: 14px; font-weight: bold; color: var(--text-main); }
+  .recipe-price { font-size: 13px; color: var(--accent-green); white-space: nowrap; }
+  .recipe-ing { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* 新手教程 */
+  .tut-step { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border-color); }
+  .tut-step:last-child { border-bottom: none; }
+  .tut-num {
+    flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+    background: var(--accent-blue); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+  }
+  .tut-text { font-size: 13px; line-height: 1.75; color: var(--text-main); }
+  .tut-text b { color: var(--accent-green); }
+  .tut-note {
+    margin-top: 12px; padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.7;
+    background: var(--btn-bg); border: 1px solid var(--border-color); color: var(--text-muted);
+  }
+
+  /* 游戏内引导 */
+  .tut-glow {
+    position: fixed; z-index: 10050; pointer-events: none; border-radius: 8px;
+    border: 2px solid var(--accent-green); box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+    transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s;
+  }
+  .tut-tip {
+    position: fixed; z-index: 10051; max-width: 300px; background: var(--bg-panel);
+    border: 1px solid var(--accent-green); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .tut-tip-text { font-size: 13px; line-height: 1.7; color: var(--text-main); }
+  .tut-tip-step { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .tut-tip-bar { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .tut-tip-bar button {
+    font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-main);
+  }
+  .tut-tip-bar .tut-next { border-color: var(--accent-green); color: var(--accent-green); }
+  .tut-tip-bar .tut-skip { border-color: transparent; background: transparent; color: var(--text-muted); }
+
+  #screen { flex: 1 1 auto; min-height: 130px; max-height: 42vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; padding: 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
+  /* 键盘命令输入行 */
+  #cmdline { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 5px 10px; background: var(--bg-screen); border: 1px solid var(--border-color); border-radius: 6px; }
+  #cmdline .caret { color: var(--accent-green); font-weight: bold; flex-shrink: 0; }
+  #cmd-input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14px; padding: 2px 0; border: none; outline: none; background: transparent; color: var(--text-main); }
+  #cmd-input::placeholder { color: var(--text-muted); opacity: 0.75; }
+  #cmdline:focus-within { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.14); }
+  #cmd-hint { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+  #cmdline.disabled { opacity: 0.45; }
+  .line { margin: 2px 0; }
+  .line.echo { color: var(--accent-blue); }
+  .line.sys { color: var(--text-muted); font-style: italic; }
+  .section { flex-shrink: 0; }
+  .section-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  /* 背包 / 摊位 内嵌筛选框 */
+  .inline-filter {
+    font: inherit; font-size: 12px; padding: 3px 9px; margin-left: 8px; width: 132px;
+    border: 1px solid var(--border-color); border-radius: 11px;
+    background: var(--bg-screen); color: var(--text-main); outline: none;
+    transition: border-color 0.15s, width 0.15s;
+  }
+  .inline-filter::placeholder { color: var(--text-muted); }
+  .inline-filter:focus { border-color: var(--accent-blue); width: 170px; }
+  .inline-filter.has-text { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* 餐厅改造卡片 */
+  #decor-bar { display: flex; flex-direction: column; gap: 8px; max-height: min(38vh, 340px); overflow-y: auto; }
+  .decor-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel);
+  }
+  .decor-main { flex: 1 1 auto; min-width: 0; }
+  .decor-head { font-size: 13px; font-weight: bold; color: var(--text-main); margin-bottom: 2px; }
+  .decor-head .lv { font-size: 11px; color: var(--text-muted); font-weight: normal; margin-left: 6px; }
+  .decor-text { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .decor-next { font-size: 12px; color: var(--accent-blue); margin-top: 3px; }
+  .decor-card button {
+    flex-shrink: 0; font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--accent-green); background: rgba(63,185,80,0.1); color: var(--accent-green); transition: all 0.15s;
+  }
+  .decor-card button:hover:not(:disabled) { background: var(--accent-green); color: #fff; }
+  .decor-card button:disabled { border-color: var(--border-color); background: var(--btn-bg); color: var(--text-muted); cursor: not-allowed; opacity: 0.6; }
+  #map-bar { display: flex; gap: 10px; }
+  .map-btn { flex: 1; padding: 10px 0; font-size: 15px; font-weight: bold; text-align: center; border: 2px solid var(--border-color); border-radius: 6px; background: var(--bg-panel); color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
+  .map-btn:hover { border-color: var(--text-muted); color: var(--text-main); }
+  .map-btn.active { background: #1f6feb; border-color: var(--accent-blue); color: #fff; }
+  
+  button.cmd-btn, button.item-btn { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-main); transition: all 0.1s; }
+  button.cmd-btn:hover, button.item-btn:hover { background: var(--btn-hover); border-color: var(--text-muted); }
+  button:active { transform: translateY(1px); }
+  .item-btn.selected { background: #1f6feb; border-color: var(--accent-blue); color: #fff; }
+  .cmd-btn { color: var(--accent-blue); }
+  .scene-btn { color: var(--accent-purple); border-color: var(--accent-purple); background: rgba(130, 80, 223, 0.1); }
+  .scene-btn:hover { background: rgba(130, 80, 223, 0.2); }
+  
+  .empty { color: var(--text-muted); font-size: 12px; font-style: italic; }
+
+  /* 早市摊位 */
+  #shop-bar { max-height: min(34vh, 300px); overflow-y: auto; padding-right: 4px; }
+  .stall { margin-bottom: 6px; }
+  .stall-title { font-size: 12px; color: var(--accent-purple); font-weight: bold; margin-bottom: 4px; padding-left: 2px; }
+  .stall:last-child { margin-bottom: 0; }
+  #hint { font-size: 12px; color: var(--text-muted); flex-shrink: 0; min-height: 1em; }
+
+  /* 工具品质与耐久 */
+  .tool-card { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; margin-bottom: 6px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--btn-bg); }
+  .tool-name { font-size: 13px; font-weight: bold; }
+  .tool-q1 { color: #8b949e; }
+  .tool-q2 { color: var(--accent-blue); }
+  .tool-q3 { color: var(--accent-purple); }
+  .dur-wrap { width: 90px; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+  .dur-fill { height: 100%; background: var(--accent-green); }
+  .dur-fill.low { background: #d29922; }
+  .dur-fill.dead { background: #f85149; }
+  .dur-text { font-size: 11px; color: var(--text-muted); }
+  #repair-bar { max-height: min(34vh, 300px); overflow-y: auto; padding-right: 4px; }
+
+  /* 弹窗通用 */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
+  .modal-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; width: 90%; max-width: 400px; }
+  .modal-content h3 { color: var(--text-main); margin-bottom: 15px; font-size: 18px; }
+  #save-name-input, .menu-price-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #search-input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #search-input:focus { border-color: var(--accent-blue); }
+  .search-group { font-size: 12px; color: var(--text-muted); margin: 10px 0 6px; }
+  .search-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 6px; background: var(--bg-screen); }
+  .search-row .sr-main { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--text-main); }
+  .search-row .sr-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .search-row button { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 5px; cursor: pointer; border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-main); flex-shrink: 0; }
+  .search-row button:hover { background: var(--btn-hover); }
+  .search-row button.danger { color: #f85149; border-color: #f85149; }
+  .search-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px; }
+  /* Q&A */
+  #qa-search { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-screen); color: var(--text-main); margin-bottom: 10px; outline: none; font-family: inherit; }
+  #qa-search:focus { border-color: var(--accent-blue); }
+  .qa-group { font-size: 12px; color: var(--accent-purple); font-weight: bold; margin: 12px 0 6px; }
+  .qa-item { border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 6px; background: var(--bg-screen); }
+  .qa-item summary { cursor: pointer; padding: 8px 10px; font-size: 13px; color: var(--text-main); list-style: none; display: flex; gap: 6px; align-items: baseline; }
+  .qa-item summary::-webkit-details-marker { display: none; }
+  .qa-item summary::before { content: "▸"; color: var(--accent-blue); flex-shrink: 0; }
+  .qa-item[open] summary::before { content: "▾"; }
+  .qa-item[open] summary { color: var(--accent-blue); }
+  .qa-item .qa-a { padding: 0 12px 10px 26px; font-size: 12.5px; color: var(--text-muted); line-height: 1.75; }
+  .qa-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 14px; }
+  #save-name-input:focus, .menu-price-input:focus { border-color: var(--accent-blue); }
+  .save-list-item { background: var(--btn-bg); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
+  .save-list-info { display: flex; flex-direction: column; }
+  .save-list-name { color: var(--text-main); font-weight: bold; font-size: 14px; }
+  .save-list-date { color: var(--text-muted); font-size: 12px; }
+  .save-list-actions button { margin-left: 5px; padding: 4px 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <button id="theme-btn">🌙 深色模式</button>
+  <div id="status-row">
+    <div id="money-badge">💰 <span id="money-num">0</span> 元</div>
+    <div id="rep-badge" title="口碑影响客人的心理价位、小费概率和客流">⭐ <span id="rep-num">小有名气 50</span></div>
+  </div>
+  <div id="cover">
+    <div class="cover-emoji">🍳</div>
+    <div class="cover-title">厨房模拟器——文字mud游戏</div>
+    <div class="cover-subtitle">持续更新菜单中</div>
+    <button id="start-btn">开始游戏</button>
+    <button id="recipe-btn" class="cover-ghost">📖 看菜谱</button>
+    <button id="update-btn" class="cover-ghost">📜 更新日志</button>
+    <button id="cover-qa-btn" class="cover-ghost">❓ 常见问题</button>
+  </div>
+
+  <div id="screen"></div>
+  <div id="cmdline">
+    <span class="caret">&gt;</span>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="打字下命令：切 番茄 / 放 番茄 / 炒 鸡蛋 / 背包 / 帮助">
+    <span id="cmd-hint">↑↓ 历史 · Tab 补全</span>
+  </div>
+
+  <div class="section"><div class="section-title">地图导航</div><div id="map-bar"></div></div>
+  <div class="section" id="shop-section" style="display: none;"><div class="section-title">早市摊位 <input type="text" id="shop-filter" class="inline-filter" placeholder="筛选商品"></div><div id="shop-bar"></div></div>
+  <div class="section" id="repair-section" style="display: none;"><div class="section-title">维修铺（工具耐久见底了就来这儿）</div><div id="repair-bar"></div></div>
+  <div class="section" id="decor-section" style="display: none;"><div class="section-title" id="decor-title">餐厅改造</div><div id="decor-bar"></div></div>
+  <div class="section" id="npcs-section" style="display: none;"><div class="section-title">餐厅顾客（先点顾客，再点台面菜出餐）</div><div id="npcs-bar" class="bar"></div></div>
+  <div class="section"><div class="section-title">台面物品（点击选中）</div><div id="items-bar" class="bar"></div></div>
+  <div class="section"><div class="section-title">背包（点击食材放上台面） <input type="text" id="inv-filter" class="inline-filter" placeholder="筛选背包"></div><div id="inventory-bar" class="bar"></div></div>
+  <div class="section"><div class="section-title">场景动作</div><div id="scene-actions-bar" class="bar"></div></div>
+  <div class="section">
+    <div class="section-title">基础操作</div>
+    <div id="commands-bar" class="bar" style="margin-bottom: 6px;"></div>
+    <div class="bar">
+      <button id="btn-open-save" class="cmd-btn" style="color: var(--accent-green); border-color: var(--accent-green);">💾 保存进度</button>
+      <button id="btn-open-load" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">📂 读取存档</button>
+      <button id="btn-open-menu" class="cmd-btn" style="color: var(--accent-yellow); border-color: var(--accent-yellow);">📋 管理菜单</button>
+      <button id="btn-tutorial" class="cmd-btn" style="color: var(--accent-blue); border-color: var(--accent-blue);">🎓 新手引导</button>
+      <button id="btn-open-search" class="cmd-btn" style="color: var(--accent-blue); border-color: var(--accent-blue);">🔍 搜索物品</button>
+      <button id="btn-open-qa" class="cmd-btn" style="color: var(--accent-purple); border-color: var(--accent-purple);">❓ Q&amp;A</button>
+    </div>
+  </div>
+  <div id="hint"></div>
+  <!-- 存档弹窗 -->
+  <div id="save-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 id="modal-title">存档</h3>
+      <div id="save-input-area" style="display: none;">
+        <input type="text" id="save-name-input" placeholder="输入存档名称...">
+        <button id="btn-do-save" class="cmd-btn" style="width: 100%; background: var(--accent-green); color: #fff; border: none; padding: 8px;">确认保存</button>
+      </div>
+      <div id="save-list-area" style="display: none; max-height: 250px; overflow-y: auto; margin-bottom: 15px;"></div>
+      <button id="btn-close-modal" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 菜单管理弹窗 -->
+  <div id="menu-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px;">
+      <h3>📋 菜单定价管理</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">把研发出的菜加入菜单，客人只会点这些菜。如果你的标价超过客人的心理极限，客人会掀桌走人！</p>
+      <div id="menu-list-area" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;"></div>
+      <button id="btn-close-menu" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 开局询问 -->
+  <div id="ask-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 380px;">
+      <h3>第一次开张？</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.7;">要不要手把手带你做一份番茄炒蛋？大约 1 分钟，随时可以跳过。</p>
+      <div class="bar" style="gap:8px;">
+        <button id="ask-yes" class="cmd-btn" style="flex:1; padding:8px; color:var(--accent-green); border-color:var(--accent-green);">教教我</button>
+        <button id="ask-no" class="cmd-btn" style="flex:1; padding:8px;">我会玩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 菜谱大全弹窗 -->
+  <div id="recipe-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 580px;">
+      <h3>📖 菜谱大全</h3>
+      <div id="recipe-body" style="max-height: 62vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-recipe" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 搜索与背包整理弹窗 -->
+  <div id="search-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <h3>🔍 搜索与整理</h3>
+      <input type="text" id="search-input" placeholder="输入名称，比如 番茄 / 炒 / 蛋（留空显示全部）">
+      <div id="search-results" style="max-height: 58vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-search" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 更新日志弹窗 -->
+  <div id="update-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 560px;">
+      <h3>📜 更新日志</h3>
+      <div id="update-body" style="max-height: 60vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-update" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- Q&A 常见问题弹窗 -->
+  <div id="qa-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 620px;">
+      <h3 id="qa-title">❓ Q&amp;A · 常见问题</h3>
+      <div id="qa-intro" style="font-size:12px; color:var(--text-muted); margin:-6px 0 10px; line-height:1.6;"></div>
+      <input type="text" id="qa-search" placeholder="搜关键词，比如 钱 / 耐久 / 小费（留空看全部）">
+      <div id="qa-list" style="max-height: 58vh; overflow-y: auto; margin-bottom: 14px;"></div>
+      <button id="btn-close-qa" class="cmd-btn" style="width: 100%; padding: 8px;">关闭</button>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
