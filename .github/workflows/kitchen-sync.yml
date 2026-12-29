@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/kitchen-sync.yml'
+      - 'kitchen_game/**.part*'
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -10,23 +11,23 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: download
+      - name: merge parts
         run: |
           set -euxo pipefail
-          mkdir -p kitchen_game/data
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-          get() { curl -fsSL --retry 3 --connect-timeout 20 -A "$UA" -H 'Referer: https://www.doubao.com/' "$1" -o "$2"; }
-          get 'https://aka.doubaocdn.com/s/gIaC2fOAlg' kitchen_game/index.html
-          get 'https://aka.doubaocdn.com/s/z4xnttMLK5' kitchen_game/main.js
-          get 'https://aka.doubaocdn.com/s/tnAZylQhOv' kitchen_game/engine.js
-          get 'https://aka.doubaocdn.com/s/O6qcUB7DTV' kitchen_game/data/gengxin.json
-          get 'https://aka.doubaocdn.com/s/0lmzbHE1zm' 'kitchen_game/data/Q&A.json'
-          get 'https://aka.doubaocdn.com/s/L1xlm3yiHu' kitchen_game/data/items.json
-          ls -l kitchen_game kitchen_game/data
-          head -c 80 kitchen_game/index.html; echo
+          cd kitchen_game
+          shopt -s nullglob
+          for base in index.html main.js engine.js data/items.json data/gengxin.json 'data/Q&A.json'; do
+            parts=("$base".part*)
+            if [ ${#parts[@]} -gt 0 ]; then
+              cat "${parts[@]}" > "$base"
+              rm -f "${parts[@]}"
+              echo "merged $base <- ${#parts[@]} part(s)"
+            fi
+          done
+          ls -l . data
       - name: commit
         run: |
           git config user.name 'kitchen-sync'
           git config user.email 'kitchen-sync@users.noreply.github.com'
-          git add kitchen_game
+          git add -A kitchen_game
           if git diff --cached --quiet; then echo 'no change'; else git commit -m 'v1.6.0: 研发弹窗勾选食材 + 1.5.x 全部更新' && git push; fi
