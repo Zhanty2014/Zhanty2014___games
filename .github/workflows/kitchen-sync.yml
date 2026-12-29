@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - '.github/workflows/kitchen-sync.yml'
-      - 'kitchen_game/**.part*'
 jobs:
   sync:
     runs-on: ubuntu-latest
