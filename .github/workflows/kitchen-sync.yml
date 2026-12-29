@@ -10,23 +10,39 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: merge parts
+      - name: download and verify
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           cd kitchen_game
-          shopt -s nullglob
-          for base in index.html main.js engine.js data/items.json data/gengxin.json 'data/Q&A.json'; do
-            parts=("$base".part*)
-            if [ ${#parts[@]} -gt 0 ]; then
-              cat "${parts[@]}" > "$base"
-              rm -f "${parts[@]}"
-              echo "merged $base <- ${#parts[@]} part(s)"
-            fi
+          declare -A M
+          M[index.html]="https://envs.sh/SHqyJw1X.html"
+          M[main.js]="https://envs.sh/6TlXLeJu.js"
+          M[engine.js]="https://envs.sh/TH8t0Tpm.js"
+          M[data/config.json]="https://envs.sh/ZX9bF7rZ.json"
+          M[data/decor.json]="https://envs.sh/TzBm4Mzi.json"
+          M[data/items.json]="https://envs.sh/y8oZdE8I.json"
+          M[data/npcs.json]="https://envs.sh/gf2E5Pim.json"
+          M[data/recipes.json]="https://envs.sh/67gG29ic.json"
+          M[data/rooms.json]="https://envs.sh/CrP26Uvu.json"
+          M[data/commands.json]="https://envs.sh/gCK7hpca.json"
+          M[data/gengxin.json]="https://envs.sh/SH63efOR.json"
+          M[data/Q&A.json]="https://envs.sh/Tn2TB7GS.json"
+          for k in "${!M[@]}"; do
+            curl -fsSL --retry 3 --retry-delay 2 -o "$k.new" "${M[$k]}"
+            test -s "$k.new"
+            mv "$k.new" "$k"
+            echo "ok $k $(wc -c < "$k")"
           done
+          rm -f index.html.part* main.js.part* engine.js.part* data/*.part*
           ls -l . data
       - name: commit
         run: |
           git config user.name 'kitchen-sync'
           git config user.email 'kitchen-sync@users.noreply.github.com'
           git add -A kitchen_game
-          if git diff --cached --quiet; then echo 'no change'; else git commit -m 'v1.6.0: 研发弹窗勾选食材 + 1.5.x 全部更新' && git push; fi
+          if git diff --cached --quiet; then
+            echo 'no change'
+          else
+            git commit -m 'v1.6.0: 研发弹窗勾选食材 + 1.5.x 全部更新'
+            git push
+          fi
