@@ -119,7 +119,7 @@
           const base = def.dur || 60, mul = [0, 0.7, 1, 1.3][item.quality] || 1;
           btn.title = `品质${VM.qualityName(item.quality)}：耐久上限约 ${Math.round(base * mul)}，干活${item.quality === 3 ? "更快" : item.quality === 1 ? "更慢" : "正常"}`;
         }
-        btn.onclick = () => { if (VM.buy(item.id, item.price, item.quality)) renderInventory(); };
+        btn.onclick = () => { if (VM.buy(item.id, item.price, item.quality)) { renderMoney(); renderInventory(); refreshAll(); } };
         row.appendChild(btn);
       }
       wrap.appendChild(row);
@@ -239,14 +239,15 @@
             if (!selectedItemId) return VM.out("请先在台面选中你要端上去的菜！", "sys");
             VM.serve(selectedNpcId, selectedItemId);
             selectedItemId = null; selectedNpcId = null;
-            renderNpcs(); renderItems(); renderInventory(); renderCommands(); updateHint(); return;
+            refreshAll(); return;
           }
+          if (verb === "研发") { openResearchPicker(); return; }
           let text = verb;
           if (cmd.needTarget) {
             if (!selectedItemId) return VM.out(`先在上面选一个物品，再点「${verb}」。`, "sys");
             text = `${verb} ${data.items[selectedItemId]?.name || selectedItemId}`;
           }
-          VM.input(text); renderItems(); renderInventory(); renderCommands(); updateHint();
+          VM.input(text); refreshAll();
         };
       }
       commandsBar.appendChild(btn);
@@ -261,7 +262,7 @@
       wBtn.style.borderColor = "var(--accent-green)";
       wBtn.title = "钱不到 20 元、又没有能用的工具时才能领，每个存档一次";
       wBtn.onclick = () => {
-        if (VM.claimWelfare()) { renderInventory(); renderCommands(); updateHint(); }
+        if (VM.claimWelfare()) { refreshAll(); }
       };
       commandsBar.appendChild(wBtn);
     }
@@ -289,7 +290,7 @@
         b.textContent = `${q.name} +${q.add} (${q.price}元)`;
         if (q.full) { b.disabled = true; b.style.opacity = "0.35"; b.style.cursor = "not-allowed"; }
         else if (state.money < q.price) { b.disabled = true; b.style.opacity = "0.35"; b.style.cursor = "not-allowed"; b.title = "钱不够"; }
-        else b.onclick = () => { VM.repair(i, tier); renderRepair(); renderInventory(); updateHint(); };
+        else b.onclick = () => { VM.repair(i, tier); refreshAll(); };
         card.appendChild(b);
       }
       repairBar.appendChild(card);
@@ -328,7 +329,7 @@
       else {
         btn.textContent = `升级 ${d.next.price} 元`;
         if (state.money < d.next.price) { btn.disabled = true; btn.title = "钱不够"; }
-        else btn.onclick = () => { if (VM.upgradeDecor(key)) { renderDecor(); renderMoney(); renderReputation(); renderNpcs(); } };
+        else btn.onclick = () => { if (VM.upgradeDecor(key)) { refreshAll(); } };
       }
       card.appendChild(main); card.appendChild(btn);
       decorBar.appendChild(card);
@@ -350,14 +351,56 @@
     hintEl.textContent = `已选中台面：${stateDef.desc || def.name || selectedItemId}（再次点击取消选中）`;
   }
 
-  function refreshAll() { renderMap(); renderShop(); renderNpcs(); renderItems(); renderInventory(); renderRepair(); renderDecor(); renderCommands(); renderMoney(); renderReputation(); updateHint(); }
+  // 单个面板出错不许拖垮整页：钱和口碑先刷，其它各自 try
+  let lastRenderError = "";
+  function safeRender(tag, fn) {
+    try { fn(); } catch (e) {
+      const msg = `${tag}: ${e && e.message ? e.message : e}`;
+      if (!lastRenderError) {
+        lastRenderError = msg;
+        showPageError(msg + "（多半是 engine.js 和 main.js 版本对不上，把两个文件一起更新再 Ctrl+F5）");
+      }
+    }
+  }
+  function refreshAll() {
+    renderMoney(); renderReputation();            // 最要紧的放最前，先保它一定刷新
+    safeRender("地图", renderMap);
+    safeRender("早市", renderShop);
+    safeRender("顾客", renderNpcs);
+    safeRender("台面", renderItems);
+    safeRender("背包", renderInventory);
+    safeRender("维修铺", renderRepair);
+    safeRender("装修", renderDecor);
+    safeRender("操作按钮", renderCommands);
+    safeRender("提示", updateHint);
+  }
   refreshAll();
   setInterval(refreshAll, 800);
+
+  // 页面级报错：直接显示出来，不用开 F12（出过一次「钱不动」但没人知道哪里炸了）
+  function showPageError(msg) {
+    let bar = document.getElementById("js-error");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "js-error";
+      bar.style.cssText = "padding:8px 10px;border:1px solid #ff3b30;border-radius:6px;background:rgba(255,59,48,.08);color:#ff3b30;font-size:13px;line-height:1.5;white-space:normal;flex-shrink:0;word-break:break-all";
+      const anchor = document.getElementById("status-row") || document.body.firstChild;
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    }
+    if (!bar.textContent) bar.textContent = "⚠ 脚本出错（把这条截给我就能修）：" + msg;
+  }
+  window.addEventListener("error", e => {
+    const f = (e.filename || "").split("/").pop();
+    showPageError(`${e.message}${f ? " @" + f + ":" + e.lineno : ""}`);
+  });
+  window.addEventListener("unhandledrejection", e => {
+    showPageError("Promise: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
 
   // ==================== 键盘命令行（打字玩） ====================
   const cmdInput = document.getElementById("cmd-input");
   const cmdHint = document.getElementById("cmd-hint");
-  const HISTORY_KEY = "kitchen_cmd_history", HINT_DEFAULT = "↑↓ 历史 · Tab 补全";
+  const HISTORY_KEY = "kitchen_cmd_history", HINT_DEFAULT = "Enter 发送 · ↑↓ 历史 · Tab 补全";
   let cmdHistory = [];
   try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); if (Array.isArray(h)) cmdHistory = h.filter(t => typeof t === "string"); } catch (e) { cmdHistory = []; }
   let histPos = -1, histDraft = "";
@@ -417,12 +460,72 @@
     if (cmdHint) cmdHint.textContent = hits.slice(0, 6).join(" / ");
   }
 
+  // ==================== 研发：自己挑要下锅的食材 ====================
+  function openResearchPicker() {
+    const modal = document.getElementById("pick-modal");
+    const list = document.getElementById("pick-list");
+    const okBtn = document.getElementById("pick-ok");
+    const cancelBtn = document.getElementById("pick-cancel");
+    const st = VM.getState();
+    const ids = Object.keys(st.items || {});
+    if (!ids.length) { VM.out("台上空的，先放点食材再研发。", "sys"); return; }
+    if (!modal || !list || !okBtn || !cancelBtn) { VM.input("研发"); return; }
+
+    const data = VM.getData();
+    const picked = new Set();
+    const nameOf = id => {
+      const it = st.items[id], def = data.items[id] || {};
+      const s = (def.states || {})[it.state];
+      return (s && s.desc) || it.name || def.name || id;
+    };
+    const paint = b => {
+      const on = picked.has(b.dataset.id);
+      b.style.opacity = on ? "1" : "0.5";
+      b.style.background = on ? "var(--accent, #2563eb)" : "";
+      b.style.color = on ? "#fff" : "";
+      b.style.borderColor = on ? "var(--accent, #2563eb)" : "";
+    };
+
+    list.innerHTML = "";
+    ids.forEach(id => {
+      const b = document.createElement("button");
+      b.className = "cmd-btn";
+      b.dataset.id = id;
+      b.textContent = nameOf(id);
+      b.style.padding = "8px 12px";
+      b.onclick = () => {
+        if (picked.has(id)) picked.delete(id); else picked.add(id);
+        paint(b);
+        okBtn.textContent = picked.size ? `确定研发（${picked.size} 样）` : "确定研发";
+      };
+      paint(b);
+      list.appendChild(b);
+    });
+
+    okBtn.textContent = "确定研发";
+    okBtn.onclick = () => {
+      if (!picked.size) {
+        okBtn.textContent = "至少选一样";
+        setTimeout(() => { okBtn.textContent = "确定研发"; }, 1200);
+        return;
+      }
+      const chosen = ids.filter(id => picked.has(id));
+      modal.style.display = "none";
+      VM.researchWith(chosen);
+      refreshAll();
+      if (screen) screen.scrollTop = screen.scrollHeight;
+    };
+    cancelBtn.onclick = () => { modal.style.display = "none"; };
+    modal.style.display = "flex";
+  }
+
   function submitCmd() {
     if (!cmdInput) return;
     const text = cmdInput.value.trim();
     if (!text) return;
     cmdInput.value = "";
     saveHistory(text);
+    if (/^研发$/.test(text)) { openResearchPicker(); return; }
     VM.input(text);
     refreshAll();
     if (screen) screen.scrollTop = screen.scrollHeight;
@@ -430,6 +533,11 @@
 
   if (cmdInput) {
     cmdInput.addEventListener("keydown", e => {
+      // 中文输入法正在组字/上屏：这一次 Enter 是给输入法的，不算发送
+      if (e.isComposing || e.keyCode === 229) {
+        if (cmdHint) cmdHint.textContent = "输入法上屏中——再按一次 Enter，或点「发送」";
+        return;
+      }
       if (e.key === "Enter") { e.preventDefault(); submitCmd(); }
       else if (e.key === "ArrowUp") {
         e.preventDefault();
@@ -447,6 +555,11 @@
       else if (cmdHint) { cmdHint.textContent = HINT_DEFAULT; }
     });
     cmdInput.addEventListener("blur", () => { if (cmdHint) cmdHint.textContent = HINT_DEFAULT; });
+
+    // 输入法把 Enter 吃掉时，点这个按钮一样能发
+    const cmdSend = document.getElementById("cmd-send");
+    if (cmdSend) cmdSend.addEventListener("click", () => { submitCmd(); cmdInput.focus(); });
+    cmdInput.dataset.bound = "1"; // 给页面自检用：确认 main.js 是新版并已挂上事件
 
     // 没点输入框也行：直接敲字就落进命令行（弹窗、别的输入框里除外）
     document.addEventListener("keydown", e => {
@@ -648,7 +761,7 @@
     group("当前摊位", res.shop, s => {
       const row = rowEl(`${s.name}　${s.price} 元`, `${s.stall}${s.quality ? " · " + VM.qualityName(s.quality) + "品质" : ""}`);
       const buy = document.createElement("button"); buy.textContent = "买";
-      buy.onclick = () => { VM.buy(s.id, s.price, s.quality); renderSearch(); renderInventory(); renderMoney(); };
+      buy.onclick = () => { VM.buy(s.id, s.price, s.quality); renderMoney(); renderSearch(); renderInventory(); };
       row.appendChild(buy);
       return row;
     });

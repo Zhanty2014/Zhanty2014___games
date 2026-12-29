@@ -129,6 +129,9 @@
   #cmd-input::placeholder { color: var(--text-muted); opacity: 0.75; }
   #cmdline:focus-within { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.14); }
   #cmd-hint { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+  #cmd-send { flex-shrink: 0; font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 5px; cursor: pointer; background: var(--accent-blue); border: 1px solid var(--accent-blue); color: #fff; }
+  #cmd-send:hover { filter: brightness(1.08); }
+  #cmd-send:active { transform: translateY(1px); }
   #cmdline.disabled { opacity: 0.45; }
   .line { margin: 2px 0; }
   .line.echo { color: var(--accent-blue); }
@@ -253,7 +256,8 @@
   <div id="cmdline">
     <span class="caret">&gt;</span>
     <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="打字下命令：切 番茄 / 放 番茄 / 炒 鸡蛋 / 背包 / 帮助">
-    <span id="cmd-hint">↑↓ 历史 · Tab 补全</span>
+    <span id="cmd-hint">Enter 发送 · ↑↓ 历史 · Tab 补全</span>
+    <button id="cmd-send" type="button" title="也可以按 Enter 发送">发送</button>
   </div>
 
   <div class="section"><div class="section-title">地图导航</div><div id="map-bar"></div></div>
@@ -331,8 +335,20 @@
     </div>
   </div>
 
-  <!-- 更新日志弹窗 -->
-  <div id="update-modal" class="modal-overlay">
+  <!-- 研发：选择要下锅的食材 -->
+  <div id="pick-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 520px;">
+      <h3>🥢 研发：挑要下锅的食材</h3>
+      <div style="margin:0 0 10px;font-size:13px;opacity:.75;">点一下选中（可多选），没选中的留在台面。</div>
+      <div id="pick-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="pick-ok" class="cmd-btn" style="flex:1;padding:9px;">确定研发</button>
+        <button id="pick-cancel" class="cmd-btn" style="flex:1;padding:9px;">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 更新日志弹窗 -->  <div id="update-modal" class="modal-overlay">
     <div class="modal-content" style="max-width: 560px;">
       <h3>📜 更新日志</h3>
       <div id="update-body" style="max-height: 60vh; overflow-y: auto; margin-bottom: 14px;"></div>
@@ -353,5 +369,18 @@
 
   <script src="engine.js"></script>
   <script src="main.js"></script>
+  <script>
+  /* 自检：main.js 是旧版或被浏览器缓存时，命令行收不到回车，先把原因说出来 */
+  setTimeout(function () {
+    var input = document.getElementById("cmd-input");
+    if (!input || input.dataset.bound === "1") return;
+    var tip = document.createElement("div");
+    tip.id = "ver-warn";
+    tip.style.cssText = "padding:8px 10px;border:1px solid #ff3b30;border-radius:6px;background:rgba(255,59,48,.08);color:#ff3b30;font-size:13px;line-height:1.5;white-space:normal;flex-shrink:0";
+    tip.innerHTML = "⚠ 命令行没接上：<b>main.js 是旧版或被浏览器缓存了</b>。把 main.js、engine.js、data 一起更新，或者按 Ctrl+F5 强刷。";
+    var line = document.getElementById("cmdline");
+    if (line && line.parentNode) line.parentNode.insertBefore(tip, line.nextSibling);
+  }, 1500);
+  </script>
 </body>
 </html>

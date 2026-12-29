@@ -149,6 +149,71 @@ const VM = (function () {
   function repBonus() { return decorVal("wall", "repBonus", 0); }
   function tolBonus() { return decorVal("wall", "tolBonus", 0); }
 
+  // ===== 配方匹配：支持只用台面上的其中几样 =====
+  function instName(id) {
+    const it = state.items[id];
+    const def = DATA.items[id] || {};
+    if (it) {
+      const st = (def.states || {})[it.state];
+      if (st && st.desc) return st.desc;
+      if (it.name) return it.name;
+    }
+    return def.name || id;
+  }
+
+  function exactMatch(r, ids) {
+    const rk = Object.keys(r.ingredients);
+    if (rk.length !== ids.length) return false;
+    for (const k of rk) {
+      if (!ids.includes(k)) return false;
+      const it = state.items[k];
+      if (!it || it.state !== r.ingredients[k]) return false;
+    }
+    return true;
+  }
+
+  function exactRecipeId(ids) {
+    for (const rId in DATA.recipes) {
+      if (exactMatch(DATA.recipes[rId], ids)) return rId;
+    }
+    return null;
+  }
+
+  // 在 pool 里枚举组合，找出能凑成配方的；按「用到的样数」从多到少
+  function findSubsetMatches(pool, filterFn) {
+    const n = pool.length;
+    if (n < 2 || n > 12) return [];
+    const hits = [];
+    for (let mask = 1; mask < (1 << n); mask++) {
+      const ids = [];
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) ids.push(pool[i]);
+      if (ids.length < 2) continue;
+      for (const rId in DATA.recipes) {
+        const r = DATA.recipes[rId];
+        if (filterFn && !filterFn(rId, r)) continue;
+        if (exactMatch(r, ids)) hits.push({ rId, ids: ids.slice(), size: ids.length });
+      }
+    }
+    hits.sort((a, b) => b.size - a.size);
+    return hits;
+  }
+
+  function cookIt(rId, ids, mode) {
+    const r = DATA.recipes[rId];
+    for (const id of ids) delete state.items[id];
+    if (!state.unlockedRecipes.includes(rId)) state.unlockedRecipes.push(rId);
+    const resDef = DATA.items[r.result] || {};
+    state.items[r.result] = { id: r.result, name: resDef.name || r.result, state: "dish" };
+    if (mode === "研发") {
+      out("你把这堆东西下锅试了试，尝一口——“绝了！”", "sys");
+      out(`🎉 研发成功：会做【${r.name}】了，台上已经是一份成品。`, "sys");
+    } else {
+      out(`🍽 装盘：一盘${resDef.name || rId}端上桌，热气还冒着。`, "sys");
+    }
+    const left = Object.keys(state.items).filter(id => id !== r.result);
+    if (left.length) out(`台上还剩：${left.map(instName).join("、")}。`, "sys");
+  }
+
   const OPS = {
     say(ctx, ins) { out(render(ins.text, ctx)); },
     
@@ -291,86 +356,69 @@ const VM = (function () {
     },
 
     craft(ctx, ins) {
-      for (const rId in DATA.recipes) {
-        const r = DATA.recipes[rId];
-        if (!state.unlockedRecipes.includes(rId)) continue;
-        
-        let match = true;
-        const reqKeys = Object.keys(r.ingredients);
-        const tableKeys = Object.keys(state.items);
+      const tableIds = Object.keys(state.items);
+      if (!tableIds.length) { out("台上空的，先放点食材再装盘。", "sys"); return; }
 
-        if (reqKeys.length !== tableKeys.length) match = false;
-        else {
-          for (const ingId of reqKeys) {
-            if (!state.items[ingId] || state.items[ingId].state !== r.ingredients[ingId]) {
-              match = false; break;
-            }
-          }
-        }
-        
-        if (match) {
-          for (const ingId in r.ingredients) delete state.items[ingId];
-          const resDef = DATA.items[r.result] || {};
-          state.items[r.result] = { id: r.result, name: resDef.name || r.result, state: "dish" };
-          out(`🍽 装盘：一盘${resDef.name || rId}端上桌，热气还冒着。`, "sys");
-          return;
-        }
-      }
+      const wanted = (ctx.targets || []).map(t => (t && t.id) || t);
+      const pool = wanted.length ? [...new Set(wanted)].filter(id => state.items[id]) : tableIds;
+      if (!pool.length) { out("你点的这几样都不在台面上。", "sys"); return; }
+
+      const exactId = exactRecipeId(pool);
+      if (exactId && state.unlockedRecipes.includes(exactId)) { cookIt(exactId, pool, "装盘"); return; }
+
+      const hits = findSubsetMatches(pool, rId => state.unlockedRecipes.includes(rId));
+      if (hits.length) { cookIt(hits[0].rId, hits[0].ids, "装盘"); return; }
+
       out("台上这几样凑不出你会做的菜。要么照菜谱把配料补齐，要么拿去「研发」赌一把。", "sys");
     },
 
     research(ctx, ins) {
-      const itemsOnTable = Object.keys(state.items);
-      if (itemsOnTable.length === 0) {
-        out("台上空的，先放点食材再研发。", "sys");
+      const tableIds = Object.keys(state.items);
+      if (tableIds.length === 0) { out("台上空的，先放点食材再研发。", "sys"); return; }
+
+      const wanted = (ctx.targets || []).map(t => (t && t.id) || t);
+      const chosen = wanted.length ? [...new Set(wanted)].filter(id => state.items[id]) : null;
+
+      // 1) 明确指定了要下锅的几样
+      if (chosen) {
+        const rId = exactRecipeId(chosen);
+        if (!rId) {
+          out(`这几样（${chosen.map(instName).join("、")}）凑不出配方，食材我没动。`, "sys");
+          return;
+        }
+        if (state.unlockedRecipes.includes(rId)) { out("这配方你早背熟了，别浪费食材，直接点【装盘】。", "sys"); return; }
+        cookIt(rId, chosen, "研发");
         return;
       }
 
-      let matchedRecipeId = null;
-      let isAlreadyUnlocked = false;
+      // 2) 没指定：先看整个台面能不能成一道
+      const full = exactRecipeId(tableIds);
+      if (full && state.unlockedRecipes.includes(full)) { out("这配方你早背熟了，别浪费食材，直接点【装盘】。", "sys"); return; }
+      if (full) { cookIt(full, tableIds, "研发"); return; }
 
-      for (const rId in DATA.recipes) {
-        const r = DATA.recipes[rId];
-        const reqKeys = Object.keys(r.ingredients);
-        
-        let match = true;
-        if (reqKeys.length !== itemsOnTable.length) {
-          match = false;
-        } else {
-          for (const ingId of reqKeys) {
-            if (!state.items[ingId] || state.items[ingId].state !== r.ingredients[ingId]) {
-              match = false; break;
-            }
-          }
+      // 3) 台面上只取其中几样能凑出来的（没解锁的）
+      const locked = findSubsetMatches(tableIds, rId => !state.unlockedRecipes.includes(rId));
+      if (locked.length) {
+        const bestSize = locked[0].size;
+        const best = locked.filter(h => h.size === bestSize);
+        if (best.length > 1) {
+          out("台上能凑出不止一道没做过的菜，你想试哪个？", "sys");
+          best.slice(0, 6).forEach(h => out(`  研发 ${h.ids.map(id => (DATA.items[id] && DATA.items[id].name) || id).join(" ")}　→　${DATA.recipes[h.rId].name}`, "sys"));
+          out("（挑一行打出来就行，食材我先没动）", "sys");
+          return;
         }
-
-        if (match) {
-          if (state.unlockedRecipes.includes(rId)) {
-            isAlreadyUnlocked = true;
-          } else {
-            matchedRecipeId = rId;
-          }
-          break;
-        }
+        cookIt(best[0].rId, best[0].ids, "研发");
+        return;
       }
 
-      if (matchedRecipeId) {
-        const r = DATA.recipes[matchedRecipeId];
-        for (const ingId in r.ingredients) delete state.items[ingId];
-        state.unlockedRecipes.push(matchedRecipeId);
-        
-        const resDef = DATA.items[r.result] || {};
-        state.items[r.result] = { id: r.result, name: resDef.name || r.result, state: "dish" };
-        
-        out(`你把这堆东西下锅试了试，尝一口——“绝了！”`, "sys");
-        out(`🎉 研发成功：会做【${r.name}】了，台上已经是一份成品。`, "sys");
-      } else if (isAlreadyUnlocked) {
-        out("这配方你早背熟了，别浪费食材，直接点【装盘】。", "sys");
-      } else {
-        for (const ingId of itemsOnTable) delete state.items[ingId];
-        out("你尝了一口……yue！这什么黑暗料理！", "sys");
-        out("💀 研发失败：台上的食材全废了，一样不返。", "sys");
-      }
+      // 4) 只能凑出已经会做的
+      const unlockedHits = findSubsetMatches(tableIds, rId => state.unlockedRecipes.includes(rId));
+      if (unlockedHits.length) { out("这配方你早背熟了，别浪费食材，直接点【装盘】。", "sys"); return; }
+
+      // 5) 真没戏，全废
+      for (const id of tableIds) delete state.items[id];
+      out("你尝了一口……yue！这什么黑暗料理！", "sys");
+      out("💀 研发失败：台上的食材全废了，一样不返。", "sys");
     },
 
     end() {}
@@ -532,10 +580,22 @@ const VM = (function () {
   function execute(cmd, arg, verb) {
     const ctx = makeCtx({});
     if (arg) {
-      const item = resolveItem(arg);
-      if (item) ctx.target = item;
-      else if (cmd.needTarget) { out(`台上和背包里都没有「${arg}」。`); return; }
-      else ctx.target = arg;
+      // 一次点了好几样：「研发 番茄 鸡蛋」——先按多个物品解析
+      const tokens = arg.split(/[\s、,，]+/).filter(Boolean);
+      let multi = null;
+      if (tokens.length > 1) {
+        const list = [];
+        let ok = true;
+        for (const tk of tokens) { const it = resolveItem(tk); if (!it) { ok = false; break; } list.push(it); }
+        if (ok) multi = list;
+      }
+      if (multi) { ctx.targets = multi; ctx.target = multi[0]; }
+      else {
+        const item = resolveItem(arg);
+        if (item) ctx.target = item;
+        else if (cmd.needTarget) { out(`台上和背包里都没有「${arg}」。`); return; }
+        else ctx.target = arg;
+      }
     }
     if (cmd.needTarget && !ctx.target) {
       out(`你要${verb}什么？例如：「${cmd.example || verb + " 番茄"}」`);
@@ -558,6 +618,16 @@ const VM = (function () {
       timer = setInterval(tick, 1000);
     },
     input: handleInput,
+    // 只拿台面上指定的这几样去研发（id 数组）
+    researchWith: (ids) => {
+      const list = (ids || []).map(id => state.items[id]).filter(Boolean);
+      if (!list.length) { out("台上没有你挑的东西。", "sys"); return false; }
+      const ctx = makeCtx({});
+      ctx.targets = list;
+      ctx.target = list[0];
+      run([{ op: "research" }], ctx);
+      return true;
+    },
     out,
     getState: () => state,
     getData: () => DATA,
